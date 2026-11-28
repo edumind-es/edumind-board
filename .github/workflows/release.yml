@@ -64,7 +64,7 @@ jobs:
           retention-days: 14
 
   # ── Deploy automático (DESACTIVADO a propósito) ────────────────────────────
-  # El despliegue a edumind-mini es manual por política. Si algún día se quiere
+  # El despliegue al servidor de producción es manual por política. Si algún día se quiere
   # automatizar, añadir aquí un job `deploy` con:
   #   - needs: build
   #   - environment: production   (con revisión manual requerida)
