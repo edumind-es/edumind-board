@@ -23,7 +23,7 @@
     "check:arranque": "node scripts/check-arranque-3d.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.12.0"
   },
   "license": "(AGPL-3.0-or-later OR EUPL-1.2)"
 }

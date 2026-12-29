@@ -4,7 +4,6 @@
     "composite": true,
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "baseUrl": "../..",
     // El mismo mapeo que vite.config.ts y vitest.config.ts, y por el mismo
     // motivo: sin él `tsc` comprobaba el tipado contra el `dist` COMPILADO de
     // shared —el esquema desplegado, no el que se está tocando—, de modo que
@@ -14,7 +13,7 @@
     // proyecto gana al mapeo (TypeScript redirige a los .d.ts del proyecto
     // referenciado) y volveríamos al dist. No hace falta: vite empaqueta desde
     // el código fuente, y el despliegue compila shared por su cuenta.
-    "paths": { "@edumind-board/shared": ["packages/shared/src/index.ts"] }
+    "paths": { "@edumind-board/shared": ["../../packages/shared/src/index.ts"] }
   },
   // El código fuente de shared entra en el programa (lo pide `composite`, que
   // exige listar todos los ficheros). Es coherente: es lo que vite empaqueta.
