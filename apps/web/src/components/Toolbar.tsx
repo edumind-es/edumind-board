@@ -12,9 +12,9 @@ import {
   Music,
   PenLine,
   Square,
+  SquarePlay,
   Trash2,
-  Wind,
-  Youtube
+  Wind
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { isAllowedEmbedUrl, shouldLaunchInNewTab } from "@edumind-board/shared";
@@ -33,9 +33,11 @@ import { confirmDialog, toast } from "./ui/feedback";
 type IframePreset = { label: string; icon: LucideIcon; url: string; title: string };
 type ActivePanel = WidgetGroup | "profile" | "activities" | "music" | "apps" | "breath" | "nube" | null;
 
+// lucide-react 1.x retiró los iconos de marca (Youtube entre ellos): se usa
+// un icono genérico de reproducción.
 const iframePresets: IframePreset[] = [
   { label: "Música",  icon: Music,   url: "", title: "Música" },
-  { label: "YouTube", icon: Youtube, url: "https://www.youtube-nocookie.com/embed/", title: "YouTube" }
+  { label: "YouTube", icon: SquarePlay, url: "https://www.youtube-nocookie.com/embed/", title: "YouTube" }
 ];
 
 export function Toolbar({

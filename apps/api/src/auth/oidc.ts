@@ -1,10 +1,15 @@
 // Integración OIDC con Authentik: metadata, JWKS, verificación de id_token
 // y persistencia del usuario autenticado.
 import { createHash, createPublicKey, verify } from "node:crypto";
-import type { JsonWebKey } from "node:crypto";
+import type { webcrypto } from "node:crypto";
 import { appBaseUrl, authClientId, authClientSecret, authEnabled, authIssuer } from "../env.js";
 import { db, nowIso } from "../db.js";
 import { decodeBase64UrlJson, type ClaimsAuthUser } from "./session.js";
+
+// @types/node 26 ya no exporta JsonWebKey desde node:crypto: vive en webcrypto
+// y su tipo ya no admite campos extra, así que `kid` (el identificador de clave
+// de un JWKS) se declara aquí.
+type JsonWebKey = webcrypto.JsonWebKey & { kid?: string };
 
 let oidcMetadataCache: { expiresAt: number; metadata: Record<string, string> } | null = null;
 let oidcJwksCache: { expiresAt: number; keys: JsonWebKey[] } | null = null;
