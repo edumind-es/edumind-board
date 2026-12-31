@@ -69,4 +69,26 @@ if (!existe) {
     process.exit(1);
 }
 
-console.log(`Arranque OK: el 3D se queda fuera (${inicial.length} recursos iniciales).`);
+// 3. Que el service worker lo precachee. No es el index.html, pero es el
+//    mismo coste: 910 kB que se bajan en la primera visita aunque nadie abra
+//    nada en 3D. Pasó hasta octubre de 2026 (glob `**/*.js` sin excepción).
+//    El manifiesto de workbox lleva `url:"assets/<fichero>"`; el runtimeCaching
+//    del 3D también menciona «vendor-3d», por eso se busca la entrada exacta.
+let sw = "";
+try {
+    sw = readFileSync(resolve(dir, "sw.js"), "utf8");
+} catch {
+    console.error(`No encuentro ${dir}/sw.js: ¿se ha generado el service worker?`);
+    process.exit(1);
+}
+if (/url:\s*"assets\/vendor-3d-[^"]+\.js"/.test(sw)) {
+    console.error(
+        `\n  El service worker precachea el motor 3D.\n\n` +
+            `  Son 910 kB que se descargan en la primera visita de cada equipo\n` +
+            `  aunque nadie abra Mates3D ni el mapa mental. Revisa\n` +
+            `  workbox.globIgnores en apps/web/vite.config.ts.\n`
+    );
+    process.exit(1);
+}
+
+console.log(`Arranque OK: el 3D se queda fuera (${inicial.length} recursos iniciales, sin precaché 3D).`);
