@@ -4,9 +4,10 @@
 // No hay integración con cuenta (ver lib/nube.ts para el porqué): se pega el
 // enlace y el tablero decide si puede mostrarlo dentro o si toca abrirlo fuera.
 import { useState } from "react";
-import { CloudUpload, X } from "lucide-react";
+import { CloudUpload } from "lucide-react";
 import { PROVEEDORES, detectarProveedor, resolverEnlaceNube } from "../lib/nube";
 import { toast } from "./ui/feedback";
+import { Panel } from "./ui/Panel";
 
 export function NubePanel({
   onInsert,
@@ -32,11 +33,7 @@ export function NubePanel({
   }
 
   return (
-    <div className="tool-palette nube-panel" role="dialog" aria-label="Archivo en la nube">
-      <div className="nube-header">
-        <div className="tool-palette-title"><CloudUpload size={16} /> Nube</div>
-        <button type="button" className="icon-only" aria-label="Cerrar" onClick={onClose}><X size={16} /></button>
-      </div>
+    <Panel className="tool-palette nube-panel" titulo="Nube" ariaLabel="Archivo en la nube" icono={CloudUpload} onClose={onClose}>
       <p className="nube-sub">
         Comparte el archivo en tu nube («cualquiera con el enlace») y pega aquí esa URL.
       </p>
@@ -95,6 +92,6 @@ export function NubePanel({
         El archivo sigue en tu nube: el tablero solo guarda el enlace. Quien vea el tablero
         publicado necesitará permiso para abrirlo, y el proveedor sabrá que se ha abierto.
       </p>
-    </div>
+    </Panel>
   );
 }

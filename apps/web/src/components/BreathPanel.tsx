@@ -3,7 +3,7 @@
 // Antes Breath solo aparecía dentro del App Hub o de la plantilla de calma, y
 // siempre con la misma respiración cuadrada sin posibilidad de tocar nada.
 import { useState } from "react";
-import { ExternalLink, Wind, X } from "lucide-react";
+import { ExternalLink, Wind } from "lucide-react";
 import {
   ESTRATEGIAS_BREATH,
   tituloBreath,
@@ -11,6 +11,7 @@ import {
   type EstrategiaBreath,
   type ModoBreath
 } from "../lib/breath";
+import { Panel } from "./ui/Panel";
 
 const MODOS: Array<{ id: ModoBreath; etiqueta: string; ayuda: string }> = [
   { id: "guiada", etiqueta: "Guiada", ayuda: "Solo la figura respirando. Nada que tocar delante de la clase." },
@@ -39,11 +40,7 @@ export function BreathPanel({
   const ayudaModo = MODOS.find((m) => m.id === modo)?.ayuda ?? "";
 
   return (
-    <div className="tool-palette breath-panel" role="dialog" aria-label="Respiración guiada">
-      <div className="breath-header">
-        <div className="tool-palette-title"><Wind size={16} /> Respirar</div>
-        <button type="button" className="icon-only" aria-label="Cerrar" onClick={onClose}><X size={16} /></button>
-      </div>
+    <Panel className="tool-palette breath-panel" titulo="Respirar" ariaLabel="Respiración guiada" icono={Wind} onClose={onClose}>
       <p className="breath-sub">
         Elige la estrategia según lo que necesite el grupo. Las cuatro primeras son ciclos
         con respaldo en la literatura; las dos últimas, figuras regulares más fáciles de seguir.
@@ -115,6 +112,6 @@ export function BreathPanel({
         Breath es una app de EDUmind y se sirve desde el mismo dominio: no sale ningún dato
         del aula hacia terceros.
       </p>
-    </div>
+    </Panel>
   );
 }

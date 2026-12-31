@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, FileDown, FileUp, Plus, Search, Trash2 } from "lucide-react";
+import { ClipboardList, Copy, FileDown, FileUp, Plus, Search, Trash2 } from "lucide-react";
 import type { BoardSummary } from "../lib/localDb";
 import { ACTIVITY_BLUEPRINTS, type ActivityBlueprint } from "../activities/catalog";
 import { BOARD_TEMPLATES, type BoardTemplate } from "../lib/templates";
@@ -176,7 +176,7 @@ export function BoardLibrary({
           <div className="profile-strip" aria-label="Perfiles rápidos de aula">
             {profileTemplates.map(({ profile, template }) => (
               <button key={profile.id} type="button" onClick={() => onTemplate(template)} title={profile.description}>
-                <span>{profile.emoji}</span>
+                <span><profile.icono size={20} aria-hidden="true" /></span>
                 <strong>{profile.shortName}</strong>
               </button>
             ))}
@@ -212,7 +212,7 @@ export function BoardLibrary({
                 onClick={() => onTemplate(tpl)}
                 title={tpl.description}
               >
-                <span className="template-emoji">{tpl.emoji}</span>
+                <span className="template-emoji"><tpl.icono size={22} aria-hidden="true" /></span>
                 <span className="template-info">
                   <strong>{tpl.name}</strong>
                   <small>{tpl.description}</small>
@@ -238,7 +238,7 @@ export function BoardLibrary({
                 onClick={() => onActivity(activity)}
                 title={activity.objective}
               >
-                <span className="template-emoji">▣</span>
+                <span className="template-emoji"><ClipboardList size={22} aria-hidden="true" /></span>
                 <span className="template-info">
                   <strong>{activity.title}</strong>
                   <small>{activity.objective}</small>

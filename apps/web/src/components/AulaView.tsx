@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { BoardDocument } from "@edumind-board/shared";
 import { apiBaseUrl } from "../lib/api";
+import { conDatosDeElemento, ponerEscrituraInvitada } from "../lib/store";
 import { BoardCanvas } from "./BoardCanvas";
+import { TOKENS } from "../lib/tokens";
 
 type ResponseType = "emoji" | "hand";
 
@@ -13,7 +15,7 @@ const STATUS_OPTIONS: Array<{ emoji: string; label: string; color: string }> = [
   { emoji: "✓", label: "Entendido", color: "#2f9f72" },
   { emoji: "?", label: "Confundido", color: "#e0a72e" },
   { emoji: "✋", label: "Ayuda", color: "#3a7fc1" },
-  { emoji: "😊", label: "Bien", color: "#2a7a6d" }
+  { emoji: "😊", label: "Bien", color: TOKENS.acento2 }
 ];
 
 export function AulaView({ code }: { code: string }) {
@@ -29,6 +31,14 @@ export function AulaView({ code }: { code: string }) {
     sessionStorage.setItem(`aula-label-${code}`, studentLabel);
     setStatus("live");
   }
+
+  // Los botones de los widgets funcionan sobre la copia local del alumno (no
+  // vuelven al docente): sin esto un temporizador que llegaba a cero no podía
+  // ni apagarse. Lo siguiente que mande el docente sustituye esta copia.
+  useEffect(() => {
+    ponerEscrituraInvitada((id, data) => setBoard((b) => (b ? conDatosDeElemento(b, id, data) : b)));
+    return () => ponerEscrituraInvitada(null);
+  }, []);
 
   // Conectar al SSE de la sala cuando el alumno entra
   useEffect(() => {

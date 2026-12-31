@@ -6,6 +6,7 @@ import {
   Cuboid,
   Dices,
   Divide,
+  Drum,
   FileText,
   Grid2x2,
   Image,
@@ -18,9 +19,14 @@ import {
   Puzzle,
   QrCode,
   RefreshCw,
+  Sigma,
   Smartphone,
   StickyNote,
   TrafficCone,
+  Trophy,
+  Users,
+  Hand,
+  Watch,
   Workflow
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -53,6 +59,14 @@ export const WIDGETS: WidgetDefinition[] = [
   // El medidor de ruido vivía en «Manipulativos», donde ningún docente lo
   // encontraba: es una herramienta de clima de aula.
   { type: "noise", label: "Ruido", icon: Mic, category: "aula", featured: true },
+  // Herramientas de aula (Fase 1): lo que más se usa en cooperativo y no había.
+  { type: "grupos", label: "Grupos", icon: Users, category: "aula", featured: true },
+  { type: "marcador", label: "Marcador", icon: Trophy, category: "aula" },
+  { type: "gestos", label: "Gestos", icon: Hand, category: "aula", featured: true },
+  // Lo que faltaba de la Fase 1.4: cronómetro con vueltas (carreras, relevos,
+  // circuitos) y metrónomo (ritmo, comba, calentamiento).
+  { type: "cronometro", label: "Cronómetro", icon: Watch, category: "aula" },
+  { type: "metronomo", label: "Metrónomo", icon: Drum, category: "aula" },
 
   { type: "note", label: "Nota", icon: StickyNote, category: "contenido", featured: true },
   { type: "text", label: "Texto", icon: FileText, category: "contenido" },
@@ -68,6 +82,9 @@ export const WIDGETS: WidgetDefinition[] = [
   { type: "base10", label: "Base 10", icon: Cuboid, category: "manipulativos", featured: true },
   { type: "fraction", label: "Fracción", icon: Divide, category: "manipulativos", featured: true },
   { type: "algorithm", label: "Algoritmo", icon: Calculator, category: "manipulativos" },
+  // Estrategias de cálculo paso a paso: descomponer, modelo de área, atajos,
+  // potencias y raíces. Es «multiplicar más allá de la tabla» hecho visible.
+  { type: "calculo", label: "Cálculo", icon: Sigma, category: "manipulativos", featured: true },
   { type: "logic", label: "Lógica", icon: Puzzle, category: "manipulativos" },
   { type: "grid", label: "Cuadrícula", icon: Grid2x2, category: "manipulativos" },
   { type: "table", label: "Tabla", icon: LayoutGrid, category: "manipulativos" },

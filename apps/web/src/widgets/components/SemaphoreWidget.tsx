@@ -2,6 +2,7 @@
 import { Circle, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
 import { useBoardStore } from "../../lib/store";
+import { TOKENS } from "../../lib/tokens";
 
 export function Semaphore({
   element, liveControls
@@ -20,15 +21,15 @@ export function Semaphore({
   const cx = width / 2;
 
   const LIGHTS = [
-    { key: "red",    color: "#d94b3d", idx: 0 },
+    { key: "red",    color: TOKENS.acentoProfundo, idx: 0 },
     { key: "yellow", color: "#e0a72e", idx: 1 },
     { key: "green",  color: "#2f9f72", idx: 2 }
   ];
 
   return (
     <>
-      <Rect width={width} height={height} fill="#22302f" cornerRadius={cornerR} />
-      <Text text={element.data.label} y={6} width={width} align="center" fill="#fffaf0" fontSize={labelFz} />
+      <Rect width={width} height={height} fill={TOKENS.tinta} cornerRadius={cornerR} />
+      <Text text={element.data.label} y={6} width={width} align="center" fill={TOKENS.papelWidget} fontSize={labelFz} />
       {LIGHTS.map(({ key, color, idx }) => {
         const cy = labelH + lightStep * idx + lightStep / 2;
         const isActive = active === key;

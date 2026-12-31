@@ -10,6 +10,7 @@ import {
   representar,
   siguienteReto
 } from "../../lib/dictados";
+import { TOKENS } from "../../lib/tokens";
 
 type Element = Extract<BoardElement, { type: "dictadoNum" }>;
 
@@ -43,7 +44,7 @@ function Base10View({ value, x, y, width }: { value: number; x: number; y: numbe
         return (
           <Group key={g.label} x={gx}>
             {pieces}
-            <Rect x={-4} y={80} width={38} height={22} fill="#fff" stroke={g.color} strokeWidth={1.4} cornerRadius={6} />
+            <Rect x={-4} y={80} width={38} height={22} fill={TOKENS.blanco} stroke={g.color} strokeWidth={1.4} cornerRadius={6} />
             <Text text={`${g.count}${g.label}`} x={-4} y={84} width={38} align="center" fill={g.color} fontSize={13} fontStyle="bold" />
           </Group>
         );
@@ -78,9 +79,9 @@ export function DictadoNumericoWidget({ element, liveControls }: { element: Elem
 
   return (
     <>
-      <Rect width={width} height={height} fill="#ffffff" stroke="#d7e0e7" strokeWidth={1.4} cornerRadius={12} />
+      <Rect width={width} height={height} fill={TOKENS.blanco} stroke={TOKENS.linea} strokeWidth={1.4} cornerRadius={12} />
       <Rect width={width} height={5} fill={accent} cornerRadius={12} />
-      <Text text="Dictado numérico" x={pad} y={pad} width={width - pad * 2} fill="#22302f" fontSize={18} fontStyle="bold" />
+      <Text text="Dictado numérico" x={pad} y={pad} width={width - pad * 2} fill={TOKENS.tinta} fontSize={18} fontStyle="bold" />
 
       {form === "base10" ? (
         <Base10View value={current} x={pad} y={contentCy - 60} width={width - pad * 2} />
@@ -92,7 +93,7 @@ export function DictadoNumericoWidget({ element, liveControls }: { element: Elem
 
       {showAnswer && (
         <Text text={`= ${current}  ·  ${FORMA_ETIQUETA[form]}`} x={pad} y={btnY - 30}
-          width={width - pad * 2} align="center" fill="#2a7a6d" fontSize={Math.max(13, Math.min(20, width / 26))} fontStyle="bold" />
+          width={width - pad * 2} align="center" fill={TOKENS.acento2} fontSize={Math.max(13, Math.min(20, width / 26))} fontStyle="bold" />
       )}
 
       {liveControls && (
@@ -101,12 +102,12 @@ export function DictadoNumericoWidget({ element, liveControls }: { element: Elem
             onClick={(e) => { e.cancelBubble = true; next(); }}
             onTap={(e) => { e.cancelBubble = true; next(); }}>
             <Rect width={(width - pad * 2) * 0.56 - 6} height={btnH} fill={accent} cornerRadius={8} />
-            <Text text="Siguiente ▶" y={(btnH - 15) / 2} width={(width - pad * 2) * 0.56 - 6} align="center" fill="#fff" fontSize={15} fontStyle="bold" />
+            <Text text="Siguiente" y={(btnH - 15) / 2} width={(width - pad * 2) * 0.56 - 6} align="center" fill={TOKENS.blanco} fontSize={15} fontStyle="bold" />
           </Group>
           <Group x={pad + (width - pad * 2) * 0.56 + 6} y={btnY}
             onClick={(e) => { e.cancelBubble = true; toggleAnswer(); }}
             onTap={(e) => { e.cancelBubble = true; toggleAnswer(); }}>
-            <Rect width={(width - pad * 2) * 0.44 - 6} height={btnH} fill="#ffffff" stroke={accent} strokeWidth={1.5} cornerRadius={8} />
+            <Rect width={(width - pad * 2) * 0.44 - 6} height={btnH} fill={TOKENS.blanco} stroke={accent} strokeWidth={1.5} cornerRadius={8} />
             <Text text={showAnswer ? "Ocultar" : "Respuesta"} y={(btnH - 14) / 2} width={(width - pad * 2) * 0.44 - 6} align="center" fill={accent} fontSize={14} fontStyle="bold" />
           </Group>
         </>

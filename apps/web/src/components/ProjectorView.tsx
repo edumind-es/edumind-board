@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { BoardDocument } from "@edumind-board/shared";
 import { apiBaseUrl } from "../lib/api";
+import { conDatosDeElemento, ponerEscrituraInvitada } from "../lib/store";
 import { BoardCanvas } from "./BoardCanvas";
 
 // Vista proyector — full-screen readonly, sin ninguna UI.
@@ -32,6 +33,14 @@ export function ProjectorView({ token }: { token: string }) {
 
     return () => es.close();
   }, [token]);
+
+  // Los botones de los widgets (iniciar el temporizador, sumar un punto…)
+  // funcionan sobre esta copia local. No vuelve al docente ni se guarda, y la
+  // siguiente publicación del docente la sustituye.
+  useEffect(() => {
+    ponerEscrituraInvitada((id, data) => setBoard((b) => (b ? conDatosDeElemento(b, id, data) : b)));
+    return () => ponerEscrituraInvitada(null);
+  }, []);
 
   if (status === "error") {
     return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Copy, Lock, Trash2, Unlock } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Lock, Trash2, Unlock, X } from "lucide-react";
 import { isAllowedEmbedUrl, type BoardElement } from "@edumind-board/shared";
 import { searchArasaac as searchArasaacApi, type ArasaacPictogram } from "../lib/api";
 import { useBoardStore } from "../lib/store";
@@ -7,7 +7,9 @@ import { etiquetaTipo } from "../lib/etiquetasElementos";
 import { HUB_APPS } from "../lib/hubApps";
 import { newId } from "../lib/ids";
 import { NIVELES_VOZ } from "../lib/nivelesVoz";
+import { MAX_EXPONENTE_CALCULO, MAX_OPERANDO_CALCULO, pasosVisibles, planificarCalculo } from "../lib/calculo";
 import { confirmDialog } from "./ui/feedback";
+import { TOKENS } from "../lib/tokens";
 
 function fieldValue(element: BoardElement, key: string) {
   const value = (element.data as Record<string, unknown>)[key];
@@ -58,7 +60,6 @@ function createBase10InspectorPieces(data: Extract<BoardElement, { type: "base10
 }
 
 export function Inspector() {
-  const board = useBoardStore((s) => s.board);
   const selectedId = useBoardStore((s) => s.selectedId);
   const updateElement = useBoardStore((s) => s.updateElement);
   const updateElementData = useBoardStore((s) => s.updateElementData);
@@ -71,7 +72,9 @@ export function Inspector() {
   const [pictoLoading, setPictoLoading] = useState(false);
   const [pictoError, setPictoError] = useState<string | null>(null);
 
-  const element = board?.elements.find((item) => item.id === selectedId);
+  // Solo el elemento seleccionado: los demás cambios del tablero no lo tocan
+  // (updateElement conserva la identidad de los objetos que no cambian).
+  const element = useBoardStore((s) => s.board?.elements.find((item) => item.id === s.selectedId));
 
   if (!element) {
     return (
@@ -147,7 +150,7 @@ export function Inspector() {
         <label>
           Color de fondo
           <div className="color-row">
-            {["#fff9c4", "#ffd6cc", "#d4edda", "#cce5ff", "#f3e5f5", "#fffaf0"].map((color) => (
+            {["#fff9c4", "#ffd6cc", "#d4edda", "#cce5ff", "#f3e5f5", TOKENS.papelWidget].map((color) => (
               <button key={color} type="button"
                 className={`color-swatch ${fieldValue(element, "color") === color ? "active" : ""}`}
                 style={{ background: color }} title={color}
@@ -306,7 +309,7 @@ export function Inspector() {
               <option value="minimal">Minimal</option>
             </select>
           </label>
-          <label>Color <input type="color" value={fieldValue(element, "accentColor") || "#c45d3e"} onChange={(e) => updateElementData(element.id, { accentColor: e.target.value })} /></label>
+          <label>Color <input type="color" value={fieldValue(element, "accentColor") || TOKENS.acento} onChange={(e) => updateElementData(element.id, { accentColor: e.target.value })} /></label>
         </>
       )}
 
@@ -334,6 +337,24 @@ export function Inspector() {
         </>
       )}
 
+      {element.type === "cronometro" && (
+        <label>Etiqueta <input value={element.data.label} onChange={(e) => updateElementData(element.id, { label: e.target.value })} /></label>
+      )}
+
+      {element.type === "metronomo" && (
+        <>
+          <label>Pulsos por minuto
+            <input type="number" min={30} max={240} value={element.data.bpm}
+              onChange={(e) => updateElementData(element.id, { bpm: Math.max(30, Math.min(240, Math.round(Number(e.target.value) || 30))) })} />
+          </label>
+          <label>Compás
+            <select value={element.data.compas} onChange={(e) => updateElementData(element.id, { compas: Number(e.target.value) })}>
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} pulsos</option>)}
+            </select>
+          </label>
+        </>
+      )}
+
       {/* ── Dado ───────────────────────────────────────────────────────────── */}
 
       {element.type === "dice" && (
@@ -350,8 +371,42 @@ export function Inspector() {
             </select>
           </label>
           <label>Color <input type="color" value={element.data.color} onChange={(e) => updateElementData(element.id, { color: e.target.value })} /></label>
+          <label>Número de dados
+            <input type="number" min={1} max={6} value={element.data.count ?? 1}
+              onChange={(e) => updateElementData(element.id, { count: Math.max(1, Math.min(6, Number(e.target.value) || 1)), values: [], value: 1 })} />
+          </label>
           <p className="inspector-hint">Toca el dado en el canvas para tirar.</p>
         </>
+      )}
+
+      {/* ── Herramientas de aula (Fase 1) ──────────────────────────────────── */}
+
+      {element.type === "grupos" && (
+        <>
+          <label>Tamaño del grupo (2 = parejas)
+            <input type="number" min={2} max={10} value={element.data.tamano}
+              onChange={(e) => updateElementData(element.id, { tamano: Math.max(2, Math.min(10, Number(e.target.value) || 2)), grupos: [] })} />
+          </label>
+          <p className="inspector-hint">La lista de clase se escribe desde la barra del widget («Lista de clase»).</p>
+        </>
+      )}
+
+      {element.type === "marcador" && (
+        <>
+          {element.data.equipos.map((equipo, i) => (
+            <label key={i}>Equipo {i + 1}
+              <input value={equipo.nombre} maxLength={40}
+                onChange={(e) => updateElementData(element.id, {
+                  equipos: element.data.equipos.map((eq, j) => (j === i ? { ...eq, nombre: e.target.value } : eq))
+                })} />
+            </label>
+          ))}
+          <p className="inspector-hint">Los puntos se suman desde el propio marcador.</p>
+        </>
+      )}
+
+      {element.type === "gestos" && (
+        <p className="inspector-hint">El gesto se cambia desde las pestañas del propio widget.</p>
       )}
 
       {/* ── Ruleta ─────────────────────────────────────────────────────────── */}
@@ -373,9 +428,14 @@ export function Inspector() {
               <span>Resultado:</span>
               <strong>{element.data.result}</strong>
               <button type="button" className="icon-only" title="Limpiar resultado"
-                onClick={() => updateElementData(element.id, { result: null })}>✕</button>
+                onClick={() => updateElementData(element.id, { result: null })}><X size={14} aria-hidden="true" /></button>
             </div>
           )}
+          <label className="inspector-checkbox">
+            <input type="checkbox" checked={element.data.retirar ?? false}
+              onChange={(e) => updateElementData(element.id, { retirar: e.target.checked })} />
+            Retirar al elegido
+          </label>
           <p className="inspector-hint">{element.data.items.length} nombre{element.data.items.length !== 1 ? "s" : ""}. Toca la ruleta para girar.</p>
         </>
       )}
@@ -638,6 +698,75 @@ export function Inspector() {
         </>
       )}
 
+      {/* ── Estrategias de cálculo ────────────────────────────────────────── */}
+
+      {element.type === "calculo" && (() => {
+        const d = element.data;
+        const plan = planificarCalculo(d);
+        const total = plan.pasos.length;
+        const paso = pasosVisibles(plan, d.paso);
+        const entero = (valor: string, max: number) => Math.max(0, Math.min(max, Math.trunc(Number(valor.replace(/\D/g, "")) || 0)));
+        const etiquetas = d.operacion === "potencia"
+          ? { a: "Base", b: "Exponente" }
+          : d.operacion === "raiz"
+            ? { a: "Radicando", b: "Índice" }
+            : d.operacion === "division"
+              ? { a: "Dividendo", b: "Divisor" }
+              : { a: "Primer número", b: "Segundo número" };
+        const conEstrategia = !["potencia", "raiz"].includes(d.operacion);
+        return (
+          <>
+            <label>Operación
+              <select value={d.operacion} onChange={(e) => {
+                const operacion = e.target.value;
+                // Al cambiar de operación, b pasa a significar otra cosa: se ajusta a algo con sentido.
+                const b = operacion === "potencia" ? Math.min(d.b, MAX_EXPONENTE_CALCULO) || 2 : operacion === "raiz" ? 2 : d.b;
+                updateElementData(element.id, { operacion, b, paso: 0 });
+              }}>
+                <option value="suma">Suma</option>
+                <option value="resta">Resta</option>
+                <option value="multiplicacion">Multiplicación</option>
+                <option value="division">División</option>
+                <option value="potencia">Potencia</option>
+                <option value="raiz">Raíz</option>
+              </select>
+            </label>
+            <label>{etiquetas.a} <input inputMode="numeric" value={d.a}
+              onChange={(e) => updateElementData(element.id, { a: entero(e.target.value, MAX_OPERANDO_CALCULO), paso: 0 })} /></label>
+            {d.operacion === "raiz" ? (
+              <label>{etiquetas.b}
+                <select value={d.b === 3 ? 3 : 2} onChange={(e) => updateElementData(element.id, { b: Number(e.target.value), paso: 0 })}>
+                  <option value={2}>Cuadrada (√)</option>
+                  <option value={3}>Cúbica (∛)</option>
+                </select>
+              </label>
+            ) : (
+              <label>{etiquetas.b} <input inputMode="numeric" value={d.b}
+                onChange={(e) => updateElementData(element.id, { b: entero(e.target.value, d.operacion === "potencia" ? MAX_EXPONENTE_CALCULO : MAX_OPERANDO_CALCULO), paso: 0 })} /></label>
+            )}
+            {conEstrategia && (
+              <label>Estrategia
+                <select value={d.estrategia} onChange={(e) => updateElementData(element.id, { estrategia: e.target.value, paso: 0 })}>
+                  <option value="descomponer">{d.operacion === "multiplicacion" ? "Descomponer (distributiva / área)" : d.operacion === "division" ? "A trozos (cocientes parciales)" : "Descomponer (valor posicional)"}</option>
+                  <option value="atajo">{d.operacion === "multiplicacion" || d.operacion === "division" ? "Atajo (×10 y derivados)" : "Redondear y compensar"}</option>
+                </select>
+              </label>
+            )}
+            <label>Paso {paso} de {total}
+              <input type="range" min={0} max={total} value={paso}
+                onChange={(e) => updateElementData(element.id, { paso: Number(e.target.value) })} />
+            </label>
+            {plan.visual && (
+              <label className="inspector-checkbox">
+                <input type="checkbox" checked={d.mostrarVisual}
+                  onChange={(e) => updateElementData(element.id, { mostrarVisual: e.target.checked })} />
+                {plan.visual.tipo === "area" ? "Mostrar modelo de área" : plan.visual.tipo === "posicional" ? "Mostrar tabla posicional" : "Mostrar el cuadrado"}
+              </label>
+            )}
+          </>
+        );
+      })()}
+
       {/* ── Lógica infantil ───────────────────────────────────────────────── */}
 
       {element.type === "logic" && (
@@ -786,11 +915,20 @@ export function Inspector() {
             <input type="range" min={0} max={5} step={1} value={element.data.limite}
               onChange={(e) => updateElementData(element.id, { limite: Number(e.target.value) })} />
           </label>
+          <label>Sensibilidad del micrófono: {element.data.sensibilidad ?? 3} · {["", "muy baja", "baja", "media", "alta", "muy alta"][element.data.sensibilidad ?? 3]}
+            <input type="range" min={1} max={5} step={1} value={element.data.sensibilidad ?? 3}
+              onChange={(e) => updateElementData(element.id, { sensibilidad: Number(e.target.value) })} />
+          </label>
+          <p className="inspector-hint">
+            Si con la clase en silencio no baja al escalón 0, baja la sensibilidad; si no sube
+            aunque haya jaleo, súbela. Se puede cambiar con el medidor en marcha.
+            La música que suene por los altavoces de la pizarra también cuenta como ruido.
+          </p>
           <p className="inspector-hint">
             Arrastra entre los escalones: 0 silencio de biblioteca … 5 voz de patio.
             Pasarse del límite más de un segundo suma un aviso; el botón «0» del widget los reinicia.
           </p>
-          <p className="inspector-hint">Activa el micrófono pulsando ▶ en el widget. Requiere permiso del navegador.</p>
+          <p className="inspector-hint">Activa el micrófono con el botón del propio widget. Requiere permiso del navegador.</p>
         </>
       )}
 
@@ -1048,7 +1186,7 @@ export function Inspector() {
             >
               {HUB_APPS.map((app) => (
                 <option key={app.id} value={app.id}>
-                  {app.emoji} {app.name} — {app.description}
+                  {app.name} — {app.description}
                 </option>
               ))}
             </select>
@@ -1071,7 +1209,7 @@ export function Inspector() {
           )}
           {element.data.mode === "express" && (
             <p className="inspector-hint">
-              Toca "Abrir →" en el widget para acceder a la app. Toca "Embed ↗" para
+              Toca «Abrir» en el widget para acceder a la app. Toca «Embed» para
               embeber la app completa dentro del board.
             </p>
           )}

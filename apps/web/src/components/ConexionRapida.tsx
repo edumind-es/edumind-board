@@ -12,6 +12,9 @@ import type { BoardDocument, BoardElement } from "@edumind-board/shared";
 import { useBoardStore } from "../lib/store";
 import { elementoEnPunto, esAnclable, puntoEnBorde, type Punto } from "../lib/conectores";
 
+/** Cuánto se separa cada tirador del borde del elemento, en px de pantalla. */
+export const SEPARACION_TIRADOR = 16;
+
 type Lado = "arriba" | "derecha" | "abajo" | "izquierda";
 
 const LADOS: Array<{ id: Lado; nx: number; ny: number }> = [
@@ -119,7 +122,13 @@ export function ConexionRapida({ board, element }: Props) {
             key={lado.id}
             type="button"
             className={`conexion-rapida-tirador ${trazo ? "is-activo" : ""}`}
-            style={{ left: `${punto.x}px`, top: `${punto.y}px` }}
+            // 16 px hacia fuera del borde: centrado en él, su zona táctil
+            // (40 px) tapaba el botón que el widget tuviera en mitad de ese
+            // lado («Vuelta», «Paso», «Siguiente»).
+            style={{
+              left: `${punto.x + (lado.nx - 0.5) * 2 * SEPARACION_TIRADOR}px`,
+              top: `${punto.y + (lado.ny - 0.5) * 2 * SEPARACION_TIRADOR}px`
+            }}
             title="Arrastra hasta otro elemento para unirlos con una flecha"
             aria-label={`Conectar por ${lado.id}`}
             onPointerDown={(e) => iniciar(e, lado)}

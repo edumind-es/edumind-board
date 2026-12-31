@@ -3,6 +3,7 @@ import { Circle, Group, Image, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
 import { useBoardStore } from "../../lib/store";
 import { useCanvasImage } from "./shared";
+import { TOKENS } from "../../lib/tokens";
 
 function PictogramImage({
   url, x, y, width, height
@@ -12,7 +13,7 @@ function PictogramImage({
     <Image image={image} x={x} y={y} width={width} height={height} cornerRadius={10} />
   ) : (
     <>
-      <Rect x={x} y={y} width={width} height={height} fill="#fffaf0" stroke="#d9d2c5" cornerRadius={10} />
+      <Rect x={x} y={y} width={width} height={height} fill={TOKENS.papelWidget} stroke="#d9d2c5" cornerRadius={10} />
       <Text text="..." x={x} y={y + height / 2 - 10} width={width} align="center" fill="#6b6258" fontSize={18} />
     </>
   );
@@ -43,10 +44,10 @@ export function PictogramSequenceWidget({
 
   return (
     <>
-      <Rect width={width} height={height} fill="#fffdf4" stroke="#2a7a6d" strokeWidth={1.5} cornerRadius={12} />
-      <Rect width={width} height={5} fill="#2a7a6d" cornerRadius={12} />
+      <Rect width={width} height={height} fill="#fffdf4" stroke={TOKENS.acento2} strokeWidth={1.5} cornerRadius={12} />
+      <Rect width={width} height={5} fill={TOKENS.acento2} cornerRadius={12} />
       <Text text={title || "Secuencia visual"} x={pad} y={pad} width={width - pad * 2}
-        fill="#22302f" fontSize={Math.max(16, Math.min(28, titleH * 0.62))} fontStyle="bold" />
+        fill={TOKENS.tinta} fontSize={Math.max(16, Math.min(28, titleH * 0.62))} fontStyle="bold" />
 
       {displayItems.length === 0 ? (
         <Text text="Añade pictogramas ARASAAC desde el inspector." x={pad} y={height / 2 - 12}
@@ -59,11 +60,11 @@ export function PictogramSequenceWidget({
           <Group key={`${item.id}-${index}`} x={x} y={y}
             onClick={(e) => { e.cancelBubble = true; if (liveControls) updateElementData(element.id, { activeIndex: index }); }}
             onTap={(e) => { e.cancelBubble = true; if (liveControls) updateElementData(element.id, { activeIndex: index }); }}>
-            <Rect width={cardW} height={cardH} fill={selected ? "#e4f4ee" : "#ffffff"}
-              stroke={selected ? "#2a7a6d" : "#d9d2c5"} strokeWidth={selected ? 3 : 1.2} cornerRadius={10} />
+            <Rect width={cardW} height={cardH} fill={selected ? "#e4f4ee" : TOKENS.blanco}
+              stroke={selected ? TOKENS.acento2 : "#d9d2c5"} strokeWidth={selected ? 3 : 1.2} cornerRadius={10} />
             <PictogramImage url={item.url} x={(cardW - pictoSize) / 2} y={10} width={pictoSize} height={pictoSize} />
             <Text text={item.label} x={8} y={Math.min(cardH - 38, pictoSize + 18)} width={cardW - 16}
-              height={34} align="center" fill="#22302f" fontSize={Math.max(11, Math.min(16, cardW * 0.12))}
+              height={34} align="center" fill={TOKENS.tinta} fontSize={Math.max(11, Math.min(16, cardW * 0.12))}
               lineHeight={1.05} wrap="word" />
           </Group>
         );

@@ -1,10 +1,11 @@
 // Lógica matemática infantil: series, conteo y clasificación.
 import { Circle, Group, Line, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 function LogicShape({ shape, x, y, size, color }: { shape: string; x: number; y: number; size: number; color: string }) {
-  if (shape === "circle") return <Circle x={x + size / 2} y={y + size / 2} radius={size / 2} fill={color} stroke="#172b2a" strokeWidth={1.2} />;
-  if (shape === "triangle") return <Line points={[x + size / 2, y, x + size, y + size, x, y + size]} fill={color} stroke="#172b2a" strokeWidth={1.2} closed />;
+  if (shape === "circle") return <Circle x={x + size / 2} y={y + size / 2} radius={size / 2} fill={color} stroke={TOKENS.tinta} strokeWidth={1.2} />;
+  if (shape === "triangle") return <Line points={[x + size / 2, y, x + size, y + size, x, y + size]} fill={color} stroke={TOKENS.tinta} strokeWidth={1.2} closed />;
   if (shape === "star") {
     const cx = x + size / 2;
     const cy = y + size / 2;
@@ -14,9 +15,9 @@ function LogicShape({ shape, x, y, size, color }: { shape: string; x: number; y:
       const a = -Math.PI / 2 + i * Math.PI / 5;
       pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     }
-    return <Line points={pts} fill={color} stroke="#172b2a" strokeWidth={1.2} closed />;
+    return <Line points={pts} fill={color} stroke={TOKENS.tinta} strokeWidth={1.2} closed />;
   }
-  return <Rect x={x} y={y} width={size} height={size} fill={color} stroke="#172b2a" strokeWidth={1.2} cornerRadius={5} />;
+  return <Rect x={x} y={y} width={size} height={size} fill={color} stroke={TOKENS.tinta} strokeWidth={1.2} cornerRadius={5} />;
 }
 
 export function LogicWidget({ element }: { element: Extract<BoardElement, { type: "logic" }> }) {
@@ -33,9 +34,9 @@ export function LogicWidget({ element }: { element: Extract<BoardElement, { type
 
   return (
     <>
-      <Rect width={width} height={height} fill="#ffffff" stroke="#d7e0e7" strokeWidth={1.4} cornerRadius={8} />
+      <Rect width={width} height={height} fill={TOKENS.blanco} stroke={TOKENS.linea} strokeWidth={1.4} cornerRadius={8} />
       <Rect width={width} height={5} fill="#0f8f83" cornerRadius={8} />
-      <Text text={mode === "count" ? "Conteo" : mode === "sort" ? "Clasificación" : "Serie lógica"} x={pad} y={pad} width={220} fill="#172b2a" fontSize={18} fontStyle="bold" />
+      <Text text={mode === "count" ? "Conteo" : mode === "sort" ? "Clasificación" : "Serie lógica"} x={pad} y={pad} width={220} fill={TOKENS.tinta} fontSize={18} fontStyle="bold" />
       {mode === "count" && (
         <Text text={String(targetCount)} x={width - pad - 90} y={pad - 6} width={90} align="right" fill="#e75f3c" fontSize={36} fontStyle="bold" />
       )}

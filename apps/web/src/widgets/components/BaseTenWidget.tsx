@@ -19,6 +19,7 @@ import {
   type BaseTenPiece
 } from "../../manipulatives/base10";
 import { CountBadge, MiniControl, responsiveUnit, withAlpha } from "./shared";
+import { TOKENS } from "../../lib/tokens";
 
 const BASE10_COLORS = {
   unit: "#f3c969",
@@ -277,11 +278,11 @@ export function BaseTenWidget({
 
   return (
     <>
-      <Rect width={width} height={height} fill="#ffffff" stroke="#d7e0e7" strokeWidth={1.4} cornerRadius={8} />
+      <Rect width={width} height={height} fill={TOKENS.blanco} stroke={TOKENS.linea} strokeWidth={1.4} cornerRadius={8} />
       <Rect width={width} height={5} fill={BASE10_COLORS.rod} cornerRadius={8} />
       {showValue && (
         <>
-          <Text text="Base 10" x={pad} y={pad + 4} width={Math.max(110, width * 0.32)} fill="#172b2a" fontSize={titleFont} fontStyle="bold" />
+          <Text text="Base 10" x={pad} y={pad + 4} width={Math.max(110, width * 0.32)} fill={TOKENS.tinta} fontSize={titleFont} fontStyle="bold" />
           <Text text={String(value)} x={width - pad - Math.max(120, width * 0.32)} y={pad} width={Math.max(120, width * 0.32)} align="right"
             fill={accent} fontSize={valueFont} fontStyle="bold" />
         </>
@@ -290,7 +291,7 @@ export function BaseTenWidget({
       {mode === "free" && (
         <>
           <Rect x={pad} y={contentY} width={width - pad * 2} height={contentH}
-            fill="#f6f8fb" stroke="#d7e0e7" strokeWidth={0.8} cornerRadius={7} />
+            fill="#f6f8fb" stroke={TOKENS.linea} strokeWidth={0.8} cornerRadius={7} />
           {pieces.length === 0 && (
             <Text text="Sin piezas" x={pad} y={contentY + contentH / 2 - 12} width={width - pad * 2}
               align="center" fill="#64748b" fontSize={16} />
@@ -329,7 +330,7 @@ export function BaseTenWidget({
                   <Group key={item.text} x={index * 58}
                     onClick={(e) => { e.cancelBubble = true; item.run(); }}
                     onTap={(e) => { e.cancelBubble = true; item.run(); }}>
-                    <Rect width={50} height={controlBtnH} fill="#ffffff" stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
+                    <Rect width={50} height={controlBtnH} fill={TOKENS.blanco} stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
                     <Text text={item.text} y={(controlBtnH - controlFont) / 2} width={50} align="center" fill={BASE10_COLORS.rod} fontSize={controlFont} fontStyle="bold" />
                   </Group>
                 ))}
@@ -344,7 +345,7 @@ export function BaseTenWidget({
                 <Group key={item.text} x={index * 126}
                   onClick={(e) => { e.cancelBubble = true; item.run(); }}
                   onTap={(e) => { e.cancelBubble = true; item.run(); }}>
-                <Rect width={118} height={controlBtnH} fill="#ffffff" stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
+                <Rect width={118} height={controlBtnH} fill={TOKENS.blanco} stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
                   <Text text={item.text} y={(controlBtnH - controlFont) / 2} width={118} align="center" fill={BASE10_COLORS.rod} fontSize={controlFont} fontStyle="bold" />
                 </Group>
               ))}
@@ -358,7 +359,7 @@ export function BaseTenWidget({
                   <Group key={item.text} x={index * 92} opacity={item.disabled ? 0.35 : 1}
                     onClick={(e) => { e.cancelBubble = true; if (!item.disabled) item.run(); }}
                     onTap={(e) => { e.cancelBubble = true; if (!item.disabled) item.run(); }}>
-                    <Rect width={84} height={controlBtnH} fill="#ffffff" stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
+                    <Rect width={84} height={controlBtnH} fill={TOKENS.blanco} stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
                     <Text text={item.text} y={(controlBtnH - Math.max(8, controlFont - 1)) / 2} width={84} align="center" fill={BASE10_COLORS.rod} fontSize={Math.max(8, controlFont - 1)} fontStyle="bold" />
                   </Group>
                 ))}
@@ -391,7 +392,7 @@ export function BaseTenWidget({
         const x = columnX(index);
         return (
           <Group key={col.key}>
-            <Rect x={x} y={contentY} width={colW} height={contentH} fill="#f6f8fb" stroke="#d7e0e7" strokeWidth={0.8} cornerRadius={7} />
+            <Rect x={x} y={contentY} width={colW} height={contentH} fill="#f6f8fb" stroke={TOKENS.linea} strokeWidth={0.8} cornerRadius={7} />
             {showPlaceLabels && (
               <Text text={col.label} x={x + 8} y={labelY} width={colW - 16} align="center" fill="#64748b" fontSize={labelFont} fontStyle="bold" />
             )}
@@ -499,7 +500,7 @@ export function BaseTenWidget({
               <Group key={item.text} x={index * (btnW + 8)} opacity={item.disabled ? 0.36 : 1}
                 onClick={(e) => { e.cancelBubble = true; if (!item.disabled) item.run(); }}
                 onTap={(e) => { e.cancelBubble = true; if (!item.disabled) item.run(); }}>
-                <Rect width={btnW} height={controlBtnH} fill="#ffffff" stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
+                <Rect width={btnW} height={controlBtnH} fill={TOKENS.blanco} stroke={BASE10_COLORS.rod} strokeWidth={1} cornerRadius={6} />
                 <Text text={item.text} y={(controlBtnH - controlFont) / 2} width={btnW} align="center" fill={BASE10_COLORS.rod} fontSize={controlFont} fontStyle="bold" />
               </Group>
             );

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import { dismissBanner, getLoginUrl, isBannerDismissed } from "../lib/auth";
+import { dismissBanner, isBannerDismissed } from "../lib/auth";
 
-export function AuthBanner() {
+export function AuthBanner({ onEntrar }: { onEntrar: () => void }) {
   const [visible, setVisible] = useState(!isBannerDismissed());
 
   if (!visible) return null;
@@ -18,9 +18,9 @@ export function AuthBanner() {
         <strong>Modo local</strong> · Tus tableros se guardan en este dispositivo, sin cuenta ni conexión.
         Conecta tu cuenta EDUmind para sincronizarlos en la nube, compartir en vivo y publicar.
       </span>
-      <a className="auth-banner-login" href={getLoginUrl()}>
+      <button type="button" className="auth-banner-login" onClick={onEntrar}>
         Conectar cuenta
-      </a>
+      </button>
       <button
         type="button"
         className="auth-banner-close icon-only"

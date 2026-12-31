@@ -28,6 +28,7 @@ import {
   type InkObject,
   type ShapeObject
 } from "../ink/geometry";
+import { TOKENS } from "../lib/tokens";
 
 function BaseTenGrid({ shape, rows, cols }: { shape: ShapeObject; rows: number; cols: number }) {
   const rect = normalizedRect(shape);
@@ -333,7 +334,7 @@ function Open3DButton({
       onMouseDown={(e) => { e.cancelBubble = true; onOpen(); }}
       onTouchStart={(e) => { e.cancelBubble = true; onOpen(); }}>
       <Rect width={104} height={28} fill={color} cornerRadius={7} />
-      <Text text="Abrir en 3D ↗" y={7} width={104} align="center" fill="#ffffff" fontSize={12} fontStyle="bold" />
+      <Text text="Abrir en 3D" y={7} width={104} align="center" fill={TOKENS.blanco} fontSize={12} fontStyle="bold" />
     </Group>
   );
 }
@@ -356,7 +357,7 @@ function ShapeParamControls({
     <Group x={x + dx} y={y + 34} opacity={disabled ? 0.38 : 1}
       onMouseDown={(e) => { e.cancelBubble = true; if (!disabled) run(); }}
       onTouchStart={(e) => { e.cancelBubble = true; if (!disabled) run(); }}>
-      <Rect width={30} height={28} fill="#ffffff" stroke={shape.color} strokeWidth={1.2} cornerRadius={6} />
+      <Rect width={30} height={28} fill={TOKENS.blanco} stroke={shape.color} strokeWidth={1.2} cornerRadius={6} />
       <Text text={label} y={5} width={30} align="center" fill={shape.color} fontSize={16} fontStyle="bold" />
     </Group>
   );
@@ -364,7 +365,7 @@ function ShapeParamControls({
   return (
     <Group listening>
       <Group x={x} y={y}>
-        <Rect width={boxW} height={28} fill="#ffffff" stroke={shape.color} strokeWidth={1.2} cornerRadius={7} />
+        <Rect width={boxW} height={28} fill={TOKENS.blanco} stroke={shape.color} strokeWidth={1.2} cornerRadius={7} />
         <Text text={param.label(param.value)} y={6} width={boxW} align="center" fill={shape.color} fontSize={13} fontStyle="bold" />
       </Group>
       {button("−", 0, param.value <= param.min, () => onChange(param.value - param.step))}
@@ -397,8 +398,15 @@ export function GlobalInkLayer({
   const setInkWidth = useBoardStore((s) => s.setInkWidth);
 
   const objects = (objectsProp ?? storeObjects) as InkObject[];
-  const [currentPoints, setCurrentPoints] = useState<number[]>([]);
+  // El trazo en curso no pasa por React: los puntos van a un ref y a la
+  // Line de Konva directamente (antes cada pointermove creaba un array nuevo
+  // y re-renderizaba toda la capa de tinta con todos los trazos).
+  const puntosRef = useRef<number[]>([]);
+  const trazoRef = useRef<Konva.Line>(null);
   const [previewShape, setPreviewShape] = useState<ShapeObject | null>(null);
+  // Borrador: lo borrado se oculta mientras dura el gesto y se confirma en
+  // el store al soltar (antes cada movimiento reescribía el tablero).
+  const [borrados, setBorrados] = useState<ReadonlySet<number>>(() => new Set());
   const startPointRef = useRef<Point | null>(null);
   const dragOriginRef = useRef<Point | null>(null);
   const isDrawingRef = useRef(false);
@@ -422,7 +430,7 @@ export function GlobalInkLayer({
   }, [objects.length, selectedInkIndex]);
 
   useEffect(() => () => {
-    setCurrentPoints([]);
+    puntosRef.current = [];
     setPreviewShape(null);
   }, []);
 
@@ -433,21 +441,23 @@ export function GlobalInkLayer({
 
   function eraseAt(point: Point) {
     const radius = Math.max(16, inkWidth * 2.5);
-    const next = [...objects];
-    for (let i = next.length - 1; i >= 0; i -= 1) {
-      const item = next[i];
-      if (item) {
-        if (item.anchorElementId && item.anchorElementId !== anchor?.id) continue;
-        if (!item.anchorElementId && anchor) continue;
-        const hitPoint = inkHitPoint(point, item, anchor);
-        const hit = item.kind === "stroke" ? strokeNearPoint(item, hitPoint, radius) : shapeNearPoint(item, hitPoint, radius);
-        if (hit) {
-          next.splice(i, 1);
-          break;
-        }
+    for (let i = objects.length - 1; i >= 0; i -= 1) {
+      const item = objects[i];
+      if (!item || borrados.has(i)) continue;
+      if (item.anchorElementId && item.anchorElementId !== anchor?.id) continue;
+      if (!item.anchorElementId && anchor) continue;
+      const hitPoint = inkHitPoint(point, item, anchor);
+      const hit = item.kind === "stroke" ? strokeNearPoint(item, hitPoint, radius) : shapeNearPoint(item, hitPoint, radius);
+      if (hit) {
+        setBorrados((prev) => new Set(prev).add(i));
+        break;
       }
     }
-    setInkObjects(next);
+  }
+
+  function confirmarBorrado() {
+    if (borrados.size > 0) setInkObjects(objects.filter((_, index) => !borrados.has(index)));
+    setBorrados(new Set());
   }
 
   function findInkAt(point: Point) {
@@ -484,6 +494,7 @@ export function GlobalInkLayer({
       return;
     }
     if (inkTool === "eraser") {
+      isDrawingRef.current = true;
       eraseAt(point);
       setSelectedInkIndex(null);
       return;
@@ -492,7 +503,9 @@ export function GlobalInkLayer({
     isDrawingRef.current = true;
     startPointRef.current = point;
     if (inkTool === "pen") {
-      setCurrentPoints([point.x, point.y]);
+      puntosRef.current = [point.x, point.y];
+      const trazo = trazoRef.current;
+      if (trazo) { trazo.points(puntosRef.current); trazo.visible(true); }
     } else {
       setPreviewShape(boundedShape(point, point, inkTool, inkColor, inkWidth, inkPolygonSides));
     }
@@ -504,14 +517,16 @@ export function GlobalInkLayer({
     if (!point) return;
     if (inkTool === "eraser") {
       e.cancelBubble = true;
-      eraseAt(point);
+      if (isDrawingRef.current) eraseAt(point);
       return;
     }
     if (inkTool === "select") return;
     if (!isDrawingRef.current || !startPointRef.current) return;
     e.cancelBubble = true;
     if (inkTool === "pen") {
-      setCurrentPoints((prev) => [...prev, point.x, point.y]);
+      puntosRef.current.push(point.x, point.y);
+      const trazo = trazoRef.current;
+      if (trazo) { trazo.points(puntosRef.current); trazo.getLayer()?.batchDraw(); }
     } else {
       setPreviewShape(boundedShape(startPointRef.current, point, inkTool, inkColor, inkWidth, inkPolygonSides));
     }
@@ -521,6 +536,8 @@ export function GlobalInkLayer({
     if (e) e.cancelBubble = true;
     if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
+    if (inkTool === "eraser") { confirmarBorrado(); return; }
+    const currentPoints = puntosRef.current;
     if (inkTool === "pen" && currentPoints.length >= 4) {
       addInkObject({
         kind: "stroke",
@@ -537,7 +554,9 @@ export function GlobalInkLayer({
       if (!anchor) setSelectedInkIndex(objects.length);
     }
     startPointRef.current = null;
-    setCurrentPoints([]);
+    puntosRef.current = [];
+    const trazo = trazoRef.current;
+    if (trazo) { trazo.points([]); trazo.visible(false); trazo.getLayer()?.batchDraw(); }
     setPreviewShape(null);
   }
 
@@ -586,7 +605,7 @@ export function GlobalInkLayer({
       )}
 
       {objects.map((item, index) => (
-        item.anchorElementId ? null : renderInkObject(item, index)
+        item.anchorElementId || borrados.has(index) ? null : renderInkObject(item, index)
       ))}
 
       {active && selectedInkIndex !== null && objects[selectedInkIndex] && (() => {
@@ -631,7 +650,7 @@ export function GlobalInkLayer({
                   e.target.position({ x: bounds.x + bounds.width - 6, y: bounds.y + bounds.height - 6 });
                 }}
               >
-                <Rect width={12} height={12} fill="#ffffff" stroke="#f28c7a" strokeWidth={1.6} cornerRadius={3} />
+                <Rect width={12} height={12} fill={TOKENS.blanco} stroke="#f28c7a" strokeWidth={1.6} cornerRadius={3} />
               </Group>
             )}
           </Group>
@@ -665,8 +684,9 @@ export function GlobalInkLayer({
         );
       })()}
 
-      {currentPoints.length >= 4 && (
-        <Line points={currentPoints} stroke={inkColor} strokeWidth={inkWidth}
+      {/* Trazo en curso: lo pinta Konva directamente desde puntosRef */}
+      {active && (
+        <Line ref={trazoRef} points={[]} visible={false} stroke={inkColor} strokeWidth={inkWidth}
           lineCap="round" lineJoin="round" tension={0.4} listening={false} />
       )}
 

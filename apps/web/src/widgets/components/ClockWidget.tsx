@@ -2,12 +2,21 @@
 import { useEffect, useState } from "react";
 import { Circle, Line, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 export function ClockWidget({ element }: { element: Extract<BoardElement, { type: "clock" }> }) {
   const [now, setNow] = useState(new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    // Cada tic se programa para justo después del cambio de segundo. Con un
+    // intervalo fijo de 1000 ms el desfase se acumulaba y, de vez en cuando,
+    // el segundero se saltaba un segundo.
+    let id = 0;
+    const tic = () => {
+      setNow(new Date());
+      id = window.setTimeout(tic, 1000 - (Date.now() % 1000) + 10);
+    };
+    id = window.setTimeout(tic, 1000 - (Date.now() % 1000) + 10);
+    return () => window.clearTimeout(id);
   }, []);
 
   const { style, showSeconds, color, bgColor } = element.data;
@@ -34,7 +43,7 @@ export function ClockWidget({ element }: { element: Extract<BoardElement, { type
         })}
         <Line points={[cx, cy, ...handEnd(hAngle, r * 0.52)]} stroke={color} strokeWidth={4} lineCap="round" />
         <Line points={[cx, cy, ...handEnd(mAngle, r * 0.76)]} stroke={color} strokeWidth={2.5} lineCap="round" />
-        {showSeconds && <Line points={[cx, cy, ...handEnd(sAngle, r * 0.84)]} stroke="#c45d3e" strokeWidth={1.5} lineCap="round" />}
+        {showSeconds && <Line points={[cx, cy, ...handEnd(sAngle, r * 0.84)]} stroke={TOKENS.acento} strokeWidth={1.5} lineCap="round" />}
         <Circle x={cx} y={cy} radius={5} fill={color} />
       </>
     );

@@ -12,6 +12,7 @@ import {
 import { useBoardStore, type InkTool } from "../lib/store";
 import { confirmDialog } from "./ui/feedback";
 import { INK_TOOL_GROUPS, getInkToolDefinition, type InkToolDefinition } from "../ink/tools";
+import { TOKENS } from "../lib/tokens";
 
 // Paleta de tinta = Los Cinco Mundos + tinta base (legibles sobre papel Lámina).
 // El blanco anterior era invisible sobre el lienzo; se sustituye por tinta.
@@ -121,7 +122,7 @@ export function GlobalInkToolbar() {
             aria-label={color.label}
             aria-pressed={inkColor === color.value}
             className={`ink-color-btn ${inkColor === color.value ? "is-active" : ""}`}
-            style={{ background: color.value, borderColor: color.value === "#ffffff" ? "#9f9a90" : color.value }}
+            style={{ background: color.value, borderColor: color.value === TOKENS.blanco ? "#9f9a90" : color.value }}
             onClick={() => {
               setInkColor(color.value);
               if (hasSelection) updateSelectedInkStyle({ color: color.value });

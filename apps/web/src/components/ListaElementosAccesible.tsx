@@ -6,6 +6,7 @@
 // Tab llega a ella, las flechas cambian la selección, Mayús+flechas mueven el
 // elemento, Enter lleva el foco al inspector y Supr lo borra (atajo global).
 import type { KeyboardEvent } from "react";
+import type { BoardElement } from "@edumind-board/shared";
 import { useBoardStore } from "../lib/store";
 import { describirElemento } from "../lib/etiquetasElementos";
 
@@ -23,14 +24,17 @@ function enfocarInspector() {
   control?.focus();
 }
 
+// Referencia estable: un `[]` nuevo por render haría re-renderizar sin fin.
+const SIN_ELEMENTOS: BoardElement[] = [];
+
 export function ListaElementosAccesible() {
-  const board = useBoardStore((s) => s.board);
+  const hayTablero = useBoardStore((s) => s.board !== null);
+  const elementos = useBoardStore((s) => s.board?.elements ?? SIN_ELEMENTOS);
   const selectedId = useBoardStore((s) => s.selectedId);
   const setSelectedId = useBoardStore((s) => s.setSelectedId);
   const updateElement = useBoardStore((s) => s.updateElement);
 
-  if (!board) return null;
-  const elementos = board.elements;
+  if (!hayTablero) return null;
   const indice = elementos.findIndex((el) => el.id === selectedId);
 
   function seleccionar(nuevoIndice: number) {
