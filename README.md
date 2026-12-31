@@ -174,6 +174,6 @@ Licencia doble **AGPL-3.0-or-later** *o* **EUPL-1.2**, a elección de quien la r
 
 La música de aula es de Kevin MacLeod, bajo CC BY 4.0. La plantilla «Escritorio docente» se inspira en `jjdeharo/escritorio` (CC BY-SA 4.0); ver la sección anterior.
 
-EDUmind® es marca registrada en España (OEPM). El código es libre; la marca y los logotipos no se ceden con él — ver [TRADEMARKS.md](TRADEMARKS.md).
+EDUmind® es marca registrada en España (OEPM). Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, pide permiso: ver [TRADEMARKS.md](TRADEMARKS.md).
 
 Por **Luis Vilela Acuña** — maestro de Educación Física.
