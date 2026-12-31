@@ -56,10 +56,12 @@ npm run dev                   # API + web a la vez
 `EDUMIND_DEV_API_PORT` y `EDUMIND_DEV_WEB_PORT`). Vite hace de proxy de `/api`
 hacia la API, así que el navegador trabaja contra un solo origen.
 
-**Antes de nada, revisa `.env.example` entero.** Dos variables tienen valores
-por defecto que sólo valen en el servidor de EDUmind y dejarán funciones
-vacías sin decirte por qué: `EDUMIND_RESOURCES_ROOT` (recursos educativos) y
-`EDUMIND_MUSICA_ROOT` (música de aula).
+**Antes de nada, revisa `.env.example` entero.** Dos variables apuntan por
+defecto a carpetas que en una instalación nueva no existen y dejarán funciones
+vacías sin decirte por qué: `EDUMIND_RESOURCES_ROOT` (recursos educativos, por
+defecto `./data/recursos`) y `EDUMIND_MUSICA_ROOT` (música de aula). Si tus
+recursos embeben páginas de un dominio propio, añádelo en
+`EDUMIND_RESOURCES_FRAME_SRC_EXTRA`.
 
 ### Música de aula
 

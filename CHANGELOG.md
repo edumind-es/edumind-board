@@ -4,6 +4,20 @@ Formato libre, en español. Las versiones siguen el `version` de `package.json`.
 
 ## Sin publicar
 
+- **Entrar con el móvil:** la pizarra o el ordenador compartido enseñan un QR
+  y el docente aprueba la entrada en su teléfono (flujo de código de
+  dispositivo, RFC 8628); en la pantalla del aula no se escribe nada. El
+  proveedor de identidad tiene que anunciar `device_authorization_endpoint`.
+  La dirección para teclear el código a mano sale del enlace que devuelve el
+  proveedor, no de un dominio fijo.
+- **La sesión deja de llevar el `id_token` en la cookie** (migración v3, tabla
+  `oidc_sessions`): con muchos grupos la cabecera pasaba del búfer por defecto
+  de nginx y el acceso respondía 502 con la sesión ya creada. La cookie lleva
+  ahora un identificador opaco; las cookies anteriores siguen valiendo.
+- **Instalaciones propias:** `EDUMIND_RESOURCES_ROOT` apunta por defecto a
+  `./data/recursos` y los orígenes propios que los recursos pueden embeber van
+  en `EDUMIND_RESOURCES_FRAME_SRC_EXTRA` (ver `.env.example`).
+
 - **Una PDI anclada a la versión anterior ya no se queda sin Mates 3D tras
   un despliegue.** El 27/10/2026 la pizarra seguía ejecutando la app vieja
   (el service worker nuevo espera a que nadie esté en clase) y pidió el motor
