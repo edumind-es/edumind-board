@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "tablas": {
     "arasaac_search_cache": {
       "columnas": {
@@ -230,6 +230,43 @@
       },
       "indices": [
         "idx_classroom_sessions_teacher"
+      ]
+    },
+    "oidc_sessions": {
+      "columnas": {
+        "sid": {
+          "tipo": "TEXT",
+          "obligatoria": false,
+          "pordefecto": null,
+          "clave": true
+        },
+        "user_id": {
+          "tipo": "TEXT",
+          "obligatoria": true,
+          "pordefecto": null,
+          "clave": false
+        },
+        "id_token": {
+          "tipo": "TEXT",
+          "obligatoria": true,
+          "pordefecto": null,
+          "clave": false
+        },
+        "created_at": {
+          "tipo": "TEXT",
+          "obligatoria": true,
+          "pordefecto": null,
+          "clave": false
+        },
+        "expires_at": {
+          "tipo": "TEXT",
+          "obligatoria": true,
+          "pordefecto": null,
+          "clave": false
+        }
+      },
+      "indices": [
+        "idx_oidc_sessions_expires"
       ]
     },
     "share_links": {

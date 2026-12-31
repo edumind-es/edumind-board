@@ -16,6 +16,13 @@ export type ClaimsAuthUser = AuthUser & {
 };
 
 export type AuthSession = AuthUser & {
+  /** Identificador opaco de la fila de `oidc_sessions` que guarda el id_token. */
+  sid?: string;
+  /**
+   * Solo para las cookies emitidas antes de la migracion v3, que llevaban el
+   * id_token dentro. Se sigue leyendo para no cerrarle la sesion a nadie en el
+   * despliegue; no se vuelve a escribir.
+   */
   idToken?: string;
 };
 
@@ -93,6 +100,7 @@ export function verifySession(value: string | undefined): AuthSession | null {
       username: parsed.username,
       email: parsed.email,
       role: parsed.role,
+      sid: parsed.sid,
       idToken: parsed.idToken
     };
   } catch {
