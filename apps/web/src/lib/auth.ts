@@ -85,3 +85,17 @@ export function isBannerDismissed(): boolean {
 export function dismissBanner(): void {
   sessionStorage.setItem(BANNER_DISMISSED_KEY, "1");
 }
+
+/**
+ * Dirección que se teclea a mano cuando no hay cámara. Sale del enlace que
+ * devuelve el proveedor de identidad (sin el código), no de un dominio fijo:
+ * así vale para cualquier instalación sin configurar nada.
+ */
+export function paginaEntradaMovil(enlace: string): string | null {
+  try {
+    const url = new URL(enlace);
+    return `${url.host}${url.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return null;
+  }
+}

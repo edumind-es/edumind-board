@@ -56,6 +56,8 @@ describe("EntrarDialog", () => {
     const onEntrado = await abrirQr();
     expect(await screen.findByAltText(/código qr/i)).toBeTruthy();
     expect(screen.getByText(/123456789/)).toBeTruthy();
+    // La dirección para teclear a mano sale del enlace, no de un dominio fijo.
+    expect(screen.getByText("auth.test/device")).toBeTruthy();
 
     await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     expect(onEntrado).not.toHaveBeenCalled();

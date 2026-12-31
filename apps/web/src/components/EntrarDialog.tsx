@@ -7,6 +7,7 @@ import {
   getLoginUrl,
   iniciarEntradaMovil,
   LimiteQrError,
+  paginaEntradaMovil,
   type EntradaMovil
 } from "../lib/auth";
 import { TOKENS } from "../lib/tokens";
@@ -107,7 +108,9 @@ export function EntrarDialog({ onClose, onEntrado }: { onClose: () => void; onEn
             <p className="entrar-nota" role="status" aria-live="polite">
               Esperando la aprobación · caduca en {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, "0")}
             </p>
-            <p className="entrar-nota">Sin cámara: abre <strong>auth.edumind.es/device</strong> y escribe {fase.entrada.codigo}</p>
+            {paginaEntradaMovil(fase.entrada.enlace) && (
+              <p className="entrar-nota">Sin cámara: abre <strong>{paginaEntradaMovil(fase.entrada.enlace)}</strong> y escribe {fase.entrada.codigo}</p>
+            )}
           </div>
         )}
 
