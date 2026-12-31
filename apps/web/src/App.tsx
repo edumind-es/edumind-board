@@ -846,7 +846,9 @@ show();
       <div className="lm-plate-top lm-plate-top--compact lm-plate-fixed" aria-hidden="true">
         <i /><i /><i /><i /><i />
       </div>
-      <header className="topbar">
+      {/* «topbar-sesion»: con sesión la barra lleva tres piezas más (nube,
+          usuario y versiones) y pasa a iconos antes; ver styles.css. */}
+      <header className={`topbar${isAuthenticated ? " topbar-sesion" : ""}`}>
         <div className="brand">
           <h1>EDUmind Board</h1>
           <span>{statusText(saveState)}</span>
@@ -946,7 +948,8 @@ show();
               </a>
             </div>
           ) : (
-            <button type="button" className="auth-pill auth-pill-anon" onClick={() => setEntrarAbierto(true)} title={t("sesion.entrar.titulo")}>
+            <button type="button" className="auth-pill auth-pill-anon" onClick={() => setEntrarAbierto(true)}
+              title={t("sesion.entrar.titulo")} aria-label={t("sesion.entrar")}>
               <LogIn size={14} />
               <span>{t("sesion.entrar")}</span>
             </button>
@@ -957,9 +960,12 @@ show();
           type="button"
           onClick={onPublish}
           title={isAuthenticated ? t("publicar.titulo") : t("publicar.sin")}
+          aria-label={t("publicar")}
         >
           <Save size={18} />
-          {t("publicar")}
+          {/* Los rótulos van en un span para poder dejar solo el icono cuando
+              la barra no cabe; el nombre accesible lo da aria-label. */}
+          <span className="topbar-rotulo">{t("publicar")}</span>
         </button>
         {isAuthenticated && (
           <button
@@ -979,31 +985,36 @@ show();
           className={`rec-btn-topbar ${recording ? "rec-btn-active" : ""}`}
           onClick={recording ? stopAndDownloadRecording : startRecording}
           title={recording ? t("grabar.detener", { n: recordFrames.length }) : t("grabar.titulo")}
+          aria-label={recording ? t("grabar.detener", { n: recordFrames.length }) : t("grabar")}
         >
           <Circle size={16} fill={recording ? TOKENS.acentoProfundo : "transparent"} />
-          {recording ? `${recordFrames.length}` : t("grabar")}
+          {/* El contador de la grabación es información, no rótulo: no se oculta. */}
+          {recording ? `${recordFrames.length}` : <span className="topbar-rotulo">{t("grabar")}</span>}
         </button>
         <button
           type="button"
           className={`sala-btn-topbar ${salaCode ? "sala-btn-active" : ""}`}
           onClick={activarSala}
           title={salaCode ? t("sala.activa", { n: salaCode }) : t("sala.abrir")}
+          aria-label={salaCode ? t("sala.activa", { n: salaCode }) : t("sala")}
         >
           <Users size={18} />
-          {salaCode ? salaCode : t("sala")}
+          {/* El código de la sala tampoco se oculta: hay que poder leerlo. */}
+          {salaCode ? salaCode : <span className="topbar-rotulo">{t("sala")}</span>}
         </button>
         <button type="button" title={t("pdi.titulo")} aria-label={t("pdi.aria")} onClick={() => setPresentation(true)}>
           <Maximize2 size={18} />
-          {t("pdi")}
+          <span className="topbar-rotulo">{t("pdi")}</span>
         </button>
         <button
           type="button"
           className="primary"
           onClick={onShare}
           title={isAuthenticated ? t("compartir.titulo") : t("compartir.sin")}
+          aria-label={t("compartir")}
         >
           <Send size={18} />
-          {t("compartir")}
+          <span className="topbar-rotulo">{t("compartir")}</span>
         </button>
       </header>
 
