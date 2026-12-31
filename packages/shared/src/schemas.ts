@@ -126,7 +126,13 @@ export const boardElementTypeSchema = z.enum([
   "hub",
   "mates3d",
   "mindmap",
-  "dictadoNum"
+  "dictadoNum",
+  "grupos",
+  "marcador",
+  "gestos",
+  "cronometro",
+  "metronomo",
+  "calculo"
 ]);
 
 export const themeSchema = z.enum(["edumind", "eink", "ocean", "forest"]);
@@ -235,8 +241,40 @@ export const timerElementSchema = elementBaseSchema.extend({
     initialSeconds: z.number().int().min(0).max(7200).default(300),
     seconds: z.number().int().min(0).max(7200).default(300),
     running: z.boolean().default(false),
+    // Instante (ms desde la época) en que llega a cero mientras corre. Con él
+    // la cuenta no depende de un componente concreto: sobrevive a recargar,
+    // a maximizar el widget o a abrirlo en el proyector.
+    finAt: z.number().nullable().default(null),
     style: z.enum(["classic", "focus", "minimal"]).default("classic"),
     accentColor: z.string().default("#c45d3e")
+  })
+});
+
+// Cronómetro con vueltas (Fase 1.4). Misma idea que `finAt` del timer: la
+// verdad es un instante, no un contador, así que la cuenta sobrevive a
+// recargar, a maximizar el widget y al proyector.
+export const cronometroElementSchema = elementBaseSchema.extend({
+  type: z.literal("cronometro"),
+  data: z.object({
+    label: z.string().max(120).default("Cronómetro"),
+    running: z.boolean().default(false),
+    // Instante (ms desde la época) de la última puesta en marcha, o null parado.
+    inicioAt: z.number().nullable().default(null),
+    // Lo acumulado en las rachas anteriores (ms). Transcurrido = acumulado + (ahora − inicioAt).
+    acumuladoMs: z.number().int().min(0).default(0),
+    // Cada vuelta es el tiempo total transcurrido al pulsar «Vuelta» (ms).
+    vueltas: z.array(z.number().int().min(0)).max(50).default([])
+  })
+});
+
+// Metrónomo (Fase 1.4). Si suena o no es de la sesión (como el micrófono
+// del medidor): el navegador no deja sonar nada sin un toque previo.
+export const metronomoElementSchema = elementBaseSchema.extend({
+  type: z.literal("metronomo"),
+  data: z.object({
+    bpm: z.number().int().min(30).max(240).default(80),
+    // Pulsos por compás; el primero se acentúa.
+    compas: z.number().int().min(1).max(8).default(4)
   })
 });
 
@@ -265,6 +303,10 @@ export const diceElementSchema = elementBaseSchema.extend({
   data: z.object({
     value: z.number().int().min(1).max(100).default(1),
     sides: z.number().int().min(2).max(100).default(6),
+    // Varios dados a la vez: `values` lleva cada cara; `value` sigue siendo
+    // la suma (o el único dado) para los tableros y plugins antiguos.
+    count: z.number().int().min(1).max(6).default(1),
+    values: z.array(z.number().int().min(1).max(100)).max(6).default([]),
     color: z.string().default("#c45d3e")
   })
 });
@@ -273,7 +315,46 @@ export const spinnerElementSchema = elementBaseSchema.extend({
   type: z.literal("spinner"),
   data: z.object({
     items: z.array(z.string().max(80)).max(60).default([]),
-    result: z.string().nullable().default(null)
+    result: z.string().nullable().default(null),
+    // «Retirar al elegido»: quien ya salió no vuelve a salir hasta reiniciar.
+    retirar: z.boolean().default(false),
+    retirados: z.array(z.string().max(80)).max(60).default([])
+  })
+});
+
+// ── Herramientas de aula (Fase 1, octubre 2026) ─────────────────────────────
+
+/** Grupos o parejas hechos al azar con la lista de clase del tablero. */
+export const gruposElementSchema = elementBaseSchema.extend({
+  type: z.literal("grupos"),
+  data: z.object({
+    // 2 = parejas
+    tamano: z.number().int().min(2).max(10).default(2),
+    grupos: z.array(z.array(z.string().max(80)).max(60)).max(30).default([])
+  })
+});
+
+export const equipoMarcadorSchema = z.object({
+  nombre: z.string().max(40),
+  puntos: z.number().int().min(-999).max(9999).default(0),
+  color: z.string().default("#e8613f")
+});
+
+/** Marcador de puntos por equipos. */
+export const marcadorElementSchema = elementBaseSchema.extend({
+  type: z.literal("marcador"),
+  data: z.object({
+    equipos: z.array(equipoMarcadorSchema).min(1).max(8)
+  })
+});
+
+export const gestoTrabajoSchema = z.enum(["silencio", "parejas", "equipos", "plenaria"]);
+
+/** Tarjeta grande con el modo de trabajo del momento. */
+export const gestosElementSchema = elementBaseSchema.extend({
+  type: z.literal("gestos"),
+  data: z.object({
+    modo: gestoTrabajoSchema.default("silencio")
   })
 });
 
@@ -344,6 +425,26 @@ export const algorithmElementSchema = elementBaseSchema.extend({
     showResult: z.boolean().default(false),
     showPlaceValue: z.boolean().default(true),
     showGrid: z.boolean().default(true)
+  })
+});
+
+// Estrategias de cálculo: la pizarra revela los pasos uno a uno. El plan de
+// pasos se calcula siempre a partir de (operacion, a, b, estrategia), así que
+// aquí solo se guarda la entrada y hasta qué paso se ha llegado.
+export const calculoElementSchema = elementBaseSchema.extend({
+  type: z.literal("calculo"),
+  data: z.object({
+    operacion: z.enum(["suma", "resta", "multiplicacion", "division", "potencia", "raiz"]).default("multiplicacion"),
+    a: z.number().int().min(0).max(99_999).default(13),
+    // En potencia es el exponente (0..10); en raíz, el índice (2 o 3).
+    b: z.number().int().min(0).max(99_999).default(7),
+    // «descomponer» = valor posicional / distributiva; «atajo» = derivadas de
+    // la tabla del 10 o redondear y compensar. Potencia y raíz la ignoran.
+    estrategia: z.enum(["descomponer", "atajo"]).default("descomponer"),
+    // Pasos revelados; más allá del último no pasa nada.
+    paso: z.number().int().min(0).max(40).default(0),
+    // Modelo de área, tabla posicional o cuadrado, cuando los hay.
+    mostrarVisual: z.boolean().default(true)
   })
 });
 
@@ -518,7 +619,15 @@ export const noiseElementSchema = elementBaseSchema.extend({
     // Nivel de voz máximo permitido: 0 (silencio de biblioteca) … 5 (patio).
     limite: z.number().int().min(0).max(5).default(2),
     label: z.string().max(80).default("Nivel de voz"),
-    color: z.string().default("#c45d3e")
+    color: z.string().default("#c45d3e"),
+    // Veces que la clase se ha pasado del límite. Vivía en un useState y se
+    // perdía al recargar, al maximizar o al cambiar de pestaña; es estado de
+    // la sesión de aula, así que va en el tablero como los segundos del timer.
+    avisos: z.number().int().min(0).max(999).default(0),
+    // Sensibilidad del micrófono: 1 (hace falta mucho ruido para subir de
+    // escalón) … 5 (sube con muy poco). Cada pizarra tiene un micro distinto
+    // y cada aula un eco distinto: sin esto la escala no se podía ajustar.
+    sensibilidad: z.number().int().min(1).max(5).default(3)
   })
 });
 
@@ -543,8 +652,20 @@ export const commentElementSchema = elementBaseSchema.extend({
   })
 });
 
+// Lado mínimo del recuadro de una flecha. El resto de elementos exige 40, pero
+// una flecha casi horizontal o casi vertical es por naturaleza una caja muy
+// estrecha: la conexión rápida (`lib/conectores.ts` de la web) las crea con
+// 24 px de lado. Con el mínimo general esos tableros se guardaban y, al
+// recargar, no validaban: `localDb` descarta el tablero ENTERO y desaparecía
+// de la biblioteca (29/12/2026). Se rebaja aquí, y no solo en quien crea,
+// porque ya hay tableros así guardados en navegadores de docentes. Sigue
+// siendo un mínimo positivo: ni 0 ni negativos.
+export const LADO_MINIMO_CONECTOR = 8;
+
 export const connectorElementSchema = elementBaseSchema.extend({
   type: z.literal("connector"),
+  width: z.number().min(LADO_MINIMO_CONECTOR).max(2400),
+  height: z.number().min(LADO_MINIMO_CONECTOR).max(1800),
   data: z.object({
     label: z.string().max(160).default(""),
     color: z.string().default("#1a5fa8"),
@@ -612,7 +733,13 @@ export const boardElementSchema = z.discriminatedUnion("type", [
   hubElementSchema,
   mates3dElementSchema,
   mindmapElementSchema,
-  dictadoNumericoElementSchema
+  dictadoNumericoElementSchema,
+  gruposElementSchema,
+  marcadorElementSchema,
+  gestosElementSchema,
+  cronometroElementSchema,
+  metronomoElementSchema,
+  calculoElementSchema
 ]);
 
 export const boardInkObjectSchema = z.discriminatedUnion("kind", [
@@ -667,6 +794,9 @@ export const boardDocumentSchema = z.object({
   }),
   elements: z.array(boardElementSchema).max(250),
   ink: z.array(boardInkObjectSchema).max(1000).default([]),
+  // Lista de clase del tablero: alimenta la ruleta y los grupos. Opcional
+  // para que los tableros anteriores sigan validando tal cual.
+  listaClase: z.array(z.string().max(80)).max(60).optional(),
   updatedAt: z.string().datetime()
 });
 
@@ -741,3 +871,5 @@ export type ActivityMaterial = z.infer<typeof activityMaterialSchema>;
 export type ActivityStep = z.infer<typeof activityStepSchema>;
 export type Activity = z.infer<typeof activitySchema>;
 export type ThemeName = z.infer<typeof themeSchema>;
+export type GestoTrabajo = z.infer<typeof gestoTrabajoSchema>;
+export type EquipoMarcador = z.infer<typeof equipoMarcadorSchema>;
