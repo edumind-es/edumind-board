@@ -15,7 +15,9 @@ export const etiquetaTipo: Record<BoardElement["type"], string> = {
   connector: "Conector",
   flow: "Diagrama de flujo",
   pictos: "Pictogramas ARASAAC",
-  drawing: "Lienzo libre", noise: "Ruido", qr: "Código QR", hub: "App EDUmind"
+  drawing: "Lienzo libre", noise: "Ruido", qr: "Código QR", hub: "App EDUmind",
+  grupos: "Grupos y parejas", marcador: "Marcador", gestos: "Gestos de trabajo",
+  cronometro: "Cronómetro", metronomo: "Metrónomo", calculo: "Estrategias de cálculo"
 };
 
 const MAX_VISTA_PREVIA = 60;

@@ -1,6 +1,7 @@
 import type { BoardDocument, BoardElement } from "@edumind-board/shared";
 import { newId } from "./ids";
 import type { MarcoConector } from "./conectores";
+import { TOKENS } from "./tokens";
 
 export function createEmptyBoard(): BoardDocument {
   return {
@@ -60,7 +61,7 @@ export function createElement(type: BoardElement["type"]): BoardElement {
 
   switch (type) {
     case "text":
-      return { ...base, type, height: 100, data: { text: "Nuevo texto", fontSize: 32, color: "#22302f" } };
+      return { ...base, type, height: 100, data: { text: "Nuevo texto", fontSize: 32, color: TOKENS.tinta } };
 
     case "note":
       return { ...base, type, data: { text: "Nueva nota", color: "#fff3c4" } };
@@ -85,14 +86,16 @@ export function createElement(type: BoardElement["type"]): BoardElement {
 
     case "musica":
       return {
-        ...base, type, width: 380, height: 190,
+        ...base, type, width: 380, height: 210,
         data: { modeId: "flexible", titulo: "Música de aula" }
       };
 
     case "timer":
       return {
-        ...base, type, width: 240, height: 150,
-        data: { label: "Temporizador", initialSeconds: 300, seconds: 300, running: false, style: "classic", accentColor: "#c45d3e" }
+        // Tamaño pensado para verse desde el fondo del aula; los botones
+        // escalan con la altura (btnH = 20 % de height).
+        ...base, type, width: 300, height: 190,
+        data: { label: "Temporizador", initialSeconds: 300, seconds: 300, running: false, finAt: null, style: "classic", accentColor: TOKENS.acento }
       };
 
     case "semaphore":
@@ -104,28 +107,56 @@ export function createElement(type: BoardElement["type"]): BoardElement {
     case "clock":
       return {
         ...base, type, width: 280, height: 140,
-        data: { style: "digital", showSeconds: true, color: "#22302f", bgColor: "#fffaf0" }
+        data: { style: "digital", showSeconds: true, color: TOKENS.tinta, bgColor: TOKENS.papelWidget }
       };
 
     case "dice":
       return {
-        ...base, type, width: 180, height: 180,
-        data: { value: 1, sides: 6, color: "#c45d3e" }
+        ...base, type, width: 200, height: 200,
+        data: { value: 1, sides: 6, count: 1, values: [1], color: TOKENS.acento }
       };
 
     case "spinner":
       return {
-        ...base, type, width: 320, height: 200,
+        ...base, type, width: 360, height: 400,
         data: {
           items: ["Alumno 1", "Alumno 2", "Alumno 3", "Alumno 4", "Alumno 5"],
-          result: null
+          result: null,
+          retirar: false,
+          retirados: []
         }
       };
+
+    case "grupos":
+      return { ...base, type, width: 520, height: 340, data: { tamano: 2, grupos: [] } };
+
+    case "marcador":
+      return {
+        ...base, type, width: 440, height: 240,
+        data: {
+          equipos: [
+            { nombre: "Equipo A", puntos: 0, color: "#e8613f" },
+            { nombre: "Equipo B", puntos: 0, color: "#3f7d99" }
+          ]
+        }
+      };
+
+    case "gestos":
+      return { ...base, type, width: 360, height: 300, data: { modo: "silencio" } };
+
+    case "cronometro":
+      return {
+        ...base, type, width: 320, height: 230,
+        data: { label: "Cronómetro", running: false, inicioAt: null, acumuladoMs: 0, vueltas: [] }
+      };
+
+    case "metronomo":
+      return { ...base, type, width: 300, height: 210, data: { bpm: 80, compas: 4 } };
 
     case "guidelines":
       return {
         ...base, type, width: 500, height: 300,
-        data: { style: "montessori", lineColor: "#2a7a6d", bgColor: "#fffdf4", lines: 5 }
+        data: { style: "montessori", lineColor: TOKENS.acento2, bgColor: "#fffdf4", lines: 5 }
       };
 
     case "math":
@@ -178,6 +209,12 @@ export function createElement(type: BoardElement["type"]): BoardElement {
           showPlaceValue: true,
           showGrid: true
         }
+      };
+
+    case "calculo":
+      return {
+        ...base, type, width: 560, height: 380,
+        data: { operacion: "multiplicacion", a: 13, b: 7, estrategia: "descomponer", paso: 0, mostrarVisual: true }
       };
 
     case "logic":
@@ -235,19 +272,19 @@ export function createElement(type: BoardElement["type"]): BoardElement {
     case "drawing":
       return {
         ...base, type, width: 400, height: 300,
-        data: { strokes: [], strokeColor: "#22302f", strokeWidth: 3, bgColor: "#ffffff", drawMode: true }
+        data: { strokes: [], strokeColor: TOKENS.tinta, strokeWidth: 3, bgColor: TOKENS.blanco, drawMode: true }
       };
 
     case "noise":
       return {
         ...base, type, width: 280, height: 360,
-        data: { limite: 2, label: "Nivel de voz", color: "#c45d3e" }
+        data: { limite: 2, label: "Nivel de voz", color: TOKENS.acento, avisos: 0, sensibilidad: 3 }
       };
 
     case "qr":
       return {
         ...base, type, width: 220, height: 260,
-        data: { text: "https://edumind.es", label: "", bgColor: "#ffffff", fgColor: "#22302f" }
+        data: { text: "https://edumind.es", label: "", bgColor: TOKENS.blanco, fgColor: TOKENS.tinta }
       };
 
     case "comment":
@@ -283,9 +320,9 @@ export function createElement(type: BoardElement["type"]): BoardElement {
         data: {
           text: "Nuevo paso",
           shape: "process",
-          fill: "#ffffff",
-          stroke: "#2a7a6d",
-          textColor: "#22302f",
+          fill: TOKENS.blanco,
+          stroke: TOKENS.acento2,
+          textColor: TOKENS.tinta,
           fontSize: 22
         }
       };
@@ -308,7 +345,7 @@ export function createElement(type: BoardElement["type"]): BoardElement {
           showValue: true,
           solid: "cube",
           solidSides: 4,
-          solidColor: "#2a7a6d",
+          solidColor: TOKENS.acento2,
           solidTransparent: false,
           showEdges: true,
           showVertices: false,
@@ -325,12 +362,12 @@ export function createElement(type: BoardElement["type"]): BoardElement {
         ...base, type, width: 720, height: 480,
         data: {
           variant: "mindmap",
-          accent: "#2a7a6d",
+          accent: TOKENS.acento2,
           edgeStyle: "curved",
           background: "#fbfaf7",
           nodes: [
-            { id: root, text: "Tema central", x: 360, y: 240, color: "#2a7a6d", shape: "rounded" },
-            { id: a, text: "Idea 1", x: 170, y: 130, color: "#c45d3e", shape: "rounded" },
+            { id: root, text: "Tema central", x: 360, y: 240, color: TOKENS.acento2, shape: "rounded" },
+            { id: a, text: "Idea 1", x: 170, y: 130, color: TOKENS.acento, shape: "rounded" },
             { id: b, text: "Idea 2", x: 560, y: 150, color: "#1a5fa8", shape: "rounded" },
             { id: c, text: "Idea 3", x: 380, y: 400, color: "#8b5cf6", shape: "rounded" }
           ],
@@ -392,10 +429,12 @@ export function createIframePreset(
   title: string,
   mode: "embed" | "launcher" = "embed"
 ): BoardElement {
-  const isMusic = title === "Música";
+  // El título llega como «Música · Individual»: comparar con «Música» a secas
+  // no acertaba nunca y el reproductor salía con el tamaño de una web.
+  const isMusic = title.startsWith("Música");
   // El lanzador es una tarjeta compacta (no un frame a tamaño de recurso).
   const width = mode === "launcher" ? 300 : isMusic ? 620 : 560;
-  const height = mode === "launcher" ? 172 : isMusic ? 220 : 360;
+  const height = mode === "launcher" ? 172 : isMusic ? 300 : 360;
   return {
     id: newId(),
     type: "iframe",
@@ -437,7 +476,7 @@ export function createMates3dSolid(
       showValue: true,
       solid,
       solidSides: Math.max(3, Math.min(12, Math.round(sides))),
-      solidColor: "#2a7a6d",
+      solidColor: TOKENS.acento2,
       solidTransparent: false,
       showEdges: true,
       showVertices: true,

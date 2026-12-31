@@ -21,7 +21,12 @@ export type MarcoConector = {
   hasta: Punto;
 };
 
-/** Lado mínimo del recuadro de un conector: por debajo no se puede agarrar. */
+/**
+ * Lado mínimo del recuadro de un conector: por debajo no se puede agarrar.
+ * No puede bajar de `LADO_MINIMO_CONECTOR` (esquema compartido): la flecha se
+ * guardaría y el tablero entero dejaría de cargar. Lo vigila
+ * `esquemaTablero.test.ts`.
+ */
 const LADO_MINIMO = 24;
 
 export function centro(caja: Caja): Punto {

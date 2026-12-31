@@ -7,6 +7,9 @@
 // Política:
 // - Comprobación periódica (cada hora) + al volver a la pestaña o recuperar red.
 // - Cuando hay versión nueva: aviso no intrusivo con botón "Actualizar".
+//   Salvo que se detecte nada más arrancar: entonces se aplica en el acto,
+//   porque al arrancar no hay clase que interrumpir (y una PDI anclada a la
+//   versión vieja pedía chunks que ya no existían, 27/10/2026).
 // - Auto-aplicación al ocultar la pestaña: la siguiente sesión arranca fresca
 //   sin interrumpir una clase en curso.
 import { registerSW } from "virtual:pwa-register";
@@ -21,12 +24,16 @@ const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 hora
 // para no recargar en una pausa breve dentro de una clase.
 const IDLE_APPLY_MS = 8 * 60 * 1000;   // 8 min sin interacción
 const IDLE_CHECK_INTERVAL_MS = 60 * 1000; // se comprueba cada minuto
+// Una versión pendiente detectada dentro de este margen tras arrancar se
+// aplica sin preguntar: nadie ha empezado a trabajar todavía.
+export const ARRANQUE_MS = 5 * 1000;
 
 export function setupPwaUpdates() {
   if (!import.meta.env.PROD) return;
   if (!("serviceWorker" in navigator)) return;
 
   let updatePending = false;
+  const arrancoEn = Date.now();
 
   const applyUpdate = registerSW({
     immediate: true,
@@ -48,6 +55,10 @@ export function setupPwaUpdates() {
       window.addEventListener("online", checkForUpdates);
     },
     onNeedRefresh() {
+      if (Date.now() - arrancoEn < ARRANQUE_MS) {
+        void applyUpdate(true);
+        return;
+      }
       updatePending = true;
       toast("Hay una versión nueva de EDUmind Board.", "info", {
         duration: null,

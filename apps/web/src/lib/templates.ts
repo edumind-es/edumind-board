@@ -1,12 +1,16 @@
 import type { BoardDocument, BoardElement } from "@edumind-board/shared";
+import type { LucideIcon } from "lucide-react";
+import { BookOpen, Calculator, Cuboid, Divide, FileText, FlaskConical, Grid2x2, Handshake, Monitor, PenLine, Plus, Puzzle, QrCode, RefreshCw, RotateCcw, Timer, TrafficCone, Users, VolumeX, Wind, Workflow } from "lucide-react";
 import { newId } from "./ids";
+import { TOKENS } from "./tokens";
 
 export type BoardTemplate = {
   id: string;
   name: string;
   description: string;
   category: "aula" | "matematicas" | "escritura" | "calma" | "proyecto" | "general";
-  emoji: string;
+  /** Icono Lucide: antes era un emoji, que en la PDI con Linux o Chrome viejo salía como una caja. */
+  icono: LucideIcon;
   elements: Array<Omit<BoardElement, "id">>;
 };
 
@@ -22,7 +26,7 @@ function comment(text: string, author: string, status: "open" | "resolved" | "bl
   return { ...base(x, y, w, h), type: "comment", data: { text, author, status, color, createdAt: new Date().toISOString() } };
 }
 function flow(text: string, shape: "process" | "decision" | "terminator" | "data", x: number, y: number, w = 260, h = 120): Omit<BoardElement, "id"> {
-  return { ...base(x, y, w, h), type: "flow", data: { text, shape, fill: "#ffffff", stroke: "#2a7a6d", textColor: "#22302f", fontSize: 22 } };
+  return { ...base(x, y, w, h), type: "flow", data: { text, shape, fill: TOKENS.blanco, stroke: TOKENS.acento2, textColor: TOKENS.tinta, fontSize: 22 } };
 }
 function connector(x: number, y: number, w = 260, h = 80, label = ""): Omit<BoardElement, "id"> {
   return {
@@ -39,18 +43,18 @@ function connector(x: number, y: number, w = 260, h = 80, label = ""): Omit<Boar
 function semaphore(label: string, x: number, y: number): Omit<BoardElement, "id"> {
   return { ...base(x, y, 160, 220, 2), type: "semaphore", data: { state: "green", label } };
 }
-function timer(label: string, seconds: number, x: number, y: number, style: "classic" | "focus" | "minimal" = "classic"): Omit<BoardElement, "id"> {
+function timer(label: string, seconds: number, x: number, y: number, style: "classic" | "focus" | "minimal" = "classic", w = 260, h = 160): Omit<BoardElement, "id"> {
   return {
-    ...base(x, y, 260, 160, 2),
+    ...base(x, y, w, h, 2),
     type: "timer",
-    data: { label, initialSeconds: seconds, seconds, running: false, style, accentColor: "#c45d3e" }
+    data: { label, initialSeconds: seconds, seconds, running: false, finAt: null, style, accentColor: TOKENS.acento }
   };
 }
 function clock(x: number, y: number, style: "digital" | "analog" = "digital"): Omit<BoardElement, "id"> {
-  return { ...base(x, y, 280, 140), type: "clock", data: { style, showSeconds: true, color: "#22302f", bgColor: "#fffaf0" } };
+  return { ...base(x, y, 280, 140), type: "clock", data: { style, showSeconds: true, color: TOKENS.tinta, bgColor: TOKENS.papelWidget } };
 }
 function spinner(items: string[], x: number, y: number): Omit<BoardElement, "id"> {
-  return { ...base(x, y, 320, 200, 2), type: "spinner", data: { items, result: null } };
+  return { ...base(x, y, 360, 400, 2), type: "spinner", data: { items, result: null, retirar: false, retirados: [] } };
 }
 function math(operation: "sum" | "subtract" | "multiply" | "divide", x: number, y: number): Omit<BoardElement, "id"> {
   return {
@@ -130,10 +134,10 @@ function logic(mode: "pattern" | "count" | "sort", x: number, y: number): Omit<B
   };
 }
 function dice(x: number, y: number): Omit<BoardElement, "id"> {
-  return { ...base(x, y, 180, 180, 2), type: "dice", data: { value: 1, sides: 6, color: "#c45d3e" } };
+  return { ...base(x, y, 200, 200, 2), type: "dice", data: { value: 1, sides: 6, count: 1, values: [1], color: TOKENS.acento } };
 }
 function guidelines(style: "montessori" | "double" | "normal", x: number, y: number, w = 540, h = 340): Omit<BoardElement, "id"> {
-  return { ...base(x, y, w, h), type: "guidelines", data: { style, lineColor: "#2a7a6d", bgColor: "#fffdf4", lines: 6 } };
+  return { ...base(x, y, w, h), type: "guidelines", data: { style, lineColor: TOKENS.acento2, bgColor: "#fffdf4", lines: 6 } };
 }
 function grid(x: number, y: number, w = 560, h = 360): Omit<BoardElement, "id"> {
   return {
@@ -143,10 +147,10 @@ function grid(x: number, y: number, w = 560, h = 360): Omit<BoardElement, "id"> 
   };
 }
 function noise(x: number, y: number): Omit<BoardElement, "id"> {
-  return { ...base(x, y, 280, 360, 2), type: "noise", data: { limite: 2, label: "Nivel de voz", color: "#c45d3e" } };
+  return { ...base(x, y, 280, 360, 2), type: "noise", data: { limite: 2, label: "Nivel de voz", color: TOKENS.acento, avisos: 0, sensibilidad: 3 } };
 }
 function qr(text: string, label: string, x: number, y: number): Omit<BoardElement, "id"> {
-  return { ...base(x, y, 220, 260), type: "qr", data: { text, label, bgColor: "#ffffff", fgColor: "#22302f" } };
+  return { ...base(x, y, 220, 260), type: "qr", data: { text, label, bgColor: TOKENS.blanco, fgColor: TOKENS.tinta } };
 }
 function webEmbed(url: string, title: string, x: number, y: number, w = 560, h = 380): Omit<BoardElement, "id"> {
   return { ...base(x, y, w, h), type: "iframe", data: { url, title, mode: "embed" } };
@@ -161,6 +165,17 @@ function hubApp(
 ): Omit<BoardElement, "id"> {
   return { ...base(x, y, w, h), type: "hub", data: { appId, mode } };
 }
+// Tarjeta que abre un enlace en otra pestaña: no empotra nada, así que vale
+// para cualquier https (ver iframeElementSchema).
+function lanzador(url: string, title: string, x: number, y: number, w = 250, h = 170): Omit<BoardElement, "id"> {
+  return { ...base(x, y, w, h), type: "iframe", data: { url, title, mode: "launcher" } };
+}
+function grupos(x: number, y: number, w = 520, h = 340): Omit<BoardElement, "id"> {
+  return { ...base(x, y, w, h, 2), type: "grupos", data: { tamano: 2, grupos: [] } };
+}
+function gestos(x: number, y: number, w = 360, h = 300): Omit<BoardElement, "id"> {
+  return { ...base(x, y, w, h, 2), type: "gestos", data: { modo: "silencio" } };
+}
 
 // ── Plantillas ───────────────────────────────────────────────────────────────
 
@@ -170,7 +185,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Pizarra vacía",
     description: "Canvas en blanco para empezar de cero.",
     category: "general",
-    emoji: "⬜",
+    icono: FileText,
     elements: []
   },
   {
@@ -178,12 +193,12 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Clase EF · Semáforo",
     description: "Semáforo de ritmo + timer de actividad + consigna inicial.",
     category: "aula",
-    emoji: "🏃",
+    icono: TrafficCone,
     elements: [
       semaphore("Ritmo de clase", 700, 80),
       timer("Actividad", 300, 80, 300, "classic"),
       note("Consigna de la sesión:\n\n• Actividad 1\n• Actividad 2", "#fff9c4", 80, 80, 360, 180),
-      note("Materiales necesarios:", "#fffaf0", 80, 290, 360, 140)
+      note("Materiales necesarios:", TOKENS.papelWidget, 80, 290, 360, 140)
     ]
   },
   {
@@ -191,7 +206,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Matemáticas · Cálculo",
     description: "Layout de operación + dado aleatorio + timer de trabajo.",
     category: "matematicas",
-    emoji: "➕",
+    icono: Plus,
     elements: [
       math("sum", 80, 80),
       dice(440, 80),
@@ -204,7 +219,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Matemáticas · Base 10",
     description: "Unidades, decenas, centenas y millares para construir números.",
     category: "matematicas",
-    emoji: "🔢",
+    icono: Cuboid,
     elements: [
       base10(80, 80),
       note("Construye el número, canjea 10 unidades por 1 decena y verbaliza el valor posicional.", "#fff9c4", 880, 80, 340, 190),
@@ -216,7 +231,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Matemáticas · Fracciones",
     description: "Representación y comparación de fracciones con modelos visuales.",
     category: "matematicas",
-    emoji: "½",
+    icono: Divide,
     elements: [
       fraction(80, 80),
       note("Compara las fracciones.\nExplica qué parte está coloreada y cómo lo sabes.", "#fff9c4", 640, 80, 360, 150),
@@ -228,7 +243,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Matemáticas · Algoritmos",
     description: "Operaciones de primaria con apoyo de valor posicional.",
     category: "matematicas",
-    emoji: "➗",
+    icono: Calculator,
     elements: [
       algorithm("add", "234", "156", 80, 80),
       algorithm("multiply", "24", "13", 580, 80),
@@ -240,7 +255,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Infantil · Lógica matemática",
     description: "Series, conteo y clasificación con formas y colores.",
     category: "matematicas",
-    emoji: "◼",
+    icono: Puzzle,
     elements: [
       logic("pattern", 80, 80),
       logic("count", 660, 80),
@@ -252,7 +267,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Matemáticas · Tabla ×",
     description: "Multiplicación en grande para practicar tablas.",
     category: "matematicas",
-    emoji: "✖️",
+    icono: Grid2x2,
     elements: [
       math("multiply", 160, 80),
       dice(520, 80),
@@ -264,7 +279,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Grafomotricidad · Montessori",
     description: "Pauta Montessori de 3 líneas para infantil y primaria.",
     category: "escritura",
-    emoji: "✏️",
+    icono: PenLine,
     elements: [
       guidelines("montessori", 80, 80, 620, 380),
       note("Escribe con cuidado:\n• Letras en la zona central\n• Trazo suave y continuo", "#d4edda", 730, 80, 280, 160),
@@ -276,7 +291,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Dictado · Lengua",
     description: "Pauta normal + reloj para dictados temporizados.",
     category: "escritura",
-    emoji: "📝",
+    icono: BookOpen,
     elements: [
       guidelines("normal", 80, 80, 600, 340),
       clock(720, 80, "analog"),
@@ -288,7 +303,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Trabajo en grupos",
     description: "4 notas de colores por grupo + semáforo + timer.",
     category: "proyecto",
-    emoji: "👥",
+    icono: Users,
     elements: [
       note("Grupo 1\n\nTarea:", "#ffd6cc", 80, 80, 240, 200),
       note("Grupo 2\n\nTarea:", "#d4edda", 340, 80, 240, 200),
@@ -303,7 +318,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Evaluación · Ruleta",
     description: "Ruleta de alumnos + timer de respuesta + semáforo.",
     category: "aula",
-    emoji: "🎡",
+    icono: RefreshCw,
     elements: [
       spinner(["Alumno 1", "Alumno 2", "Alumno 3", "Alumno 4", "Alumno 5", "Alumno 6"], 80, 80),
       timer("Tiempo de respuesta", 60, 460, 80, "classic"),
@@ -316,7 +331,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Aula en silencio",
     description: "Medidor de ruido + semáforo + consigna de trabajo.",
     category: "aula",
-    emoji: "🔇",
+    icono: VolumeX,
     elements: [
       noise(80, 80),
       semaphore("Ambiente", 460, 80),
@@ -329,7 +344,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Ciencias · PhET",
     description: "Simulación PhET + timer + nota de observaciones.",
     category: "proyecto",
-    emoji: "🔬",
+    icono: FlaskConical,
     elements: [
       webEmbed("https://phet.colorado.edu/", "Simulación PhET", 80, 80, 580, 380),
       note("Observaciones:\n\n1.\n2.\n3.", "#d4edda", 700, 80, 300, 200),
@@ -341,7 +356,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Calma · Respiración",
     description: "Ejercicio de respiración guiada con Breath + timer.",
     category: "calma",
-    emoji: "🌬️",
+    icono: Wind,
     elements: [
       webEmbed("https://breath.edumind.es/?embed=1&board=1", "Breath EDUmind", 160, 80, 720, 460),
       note("Cierra los ojos.\nSigue el ritmo de la respiración.\nInhala 4 · Mantén 4 · Exhala 4.", "#f3e5f5", 760, 80, 300, 200),
@@ -353,11 +368,11 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "QR de recursos",
     description: "QR grande para compartir un enlace + instrucciones.",
     category: "general",
-    emoji: "📱",
+    icono: QrCode,
     elements: [
       qr("https://edumind.es", "Escanea para acceder", 160, 80),
       note("Actividad:\n\n1. Escanea el QR con tu móvil\n2. Lee el contenido\n3. Responde las preguntas", "#cce5ff", 430, 80, 380, 200),
-      note("¿Sin móvil? El enlace está en la pantalla.", "#fffaf0", 430, 310, 380, 120)
+      note("¿Sin móvil? El enlace está en la pantalla.", TOKENS.papelWidget, 430, 310, 380, 120)
     ]
   },
   {
@@ -365,7 +380,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Pomodoro · Trabajo autónomo",
     description: "Timer foco + nota de tareas para trabajo por bloques.",
     category: "aula",
-    emoji: "🍅",
+    icono: Timer,
     elements: [
       timer("POMODORO", 1500, 180, 100, "focus"),
       note("TAREAS DEL BLOQUE\n\n□ \n□ \n□ \n□", "#fff9c4", 500, 100, 360, 280),
@@ -378,9 +393,9 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Equipo · Retrospectiva",
     description: "Columnas de mejora, acuerdos y bloqueos para trabajo cooperativo asíncrono.",
     category: "proyecto",
-    emoji: "🔁",
+    icono: RotateCcw,
     elements: [
-      note("RETROSPECTIVA\n\nCada equipo deja evidencias, acuerdos y dudas para la siguiente sesión.", "#fffaf0", 80, 60, 460, 150),
+      note("RETROSPECTIVA\n\nCada equipo deja evidencias, acuerdos y dudas para la siguiente sesión.", TOKENS.papelWidget, 80, 60, 460, 150),
       flow("Funcionó", "process", 80, 250, 260, 120),
       flow("Mejorar", "process", 420, 250, 260, 120),
       flow("Bloqueos", "decision", 760, 230, 250, 160),
@@ -395,7 +410,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Equipo · Flujo de proyecto",
     description: "Mapa visual con fases, decisiones y conectores para coordinar tareas.",
     category: "proyecto",
-    emoji: "🧭",
+    icono: Workflow,
     elements: [
       flow("Inicio", "terminator", 80, 120, 220, 100),
       connector(300, 130, 180, 80),
@@ -414,7 +429,7 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     name: "Aula · Plan cooperativo",
     description: "Organiza roles, recursos, tiempos y decisiones del aula.",
     category: "proyecto",
-    emoji: "🤝",
+    icono: Handshake,
     elements: [
       note("OBJETIVO COMPARTIDO\n\nQué vamos a lograr y cómo sabremos que está terminado.", "#fff9c4", 80, 70, 440, 170),
       note("ROLES\n\n• Coordinación\n• Materiales\n• Evidencias\n• Portavoz", "#d4edda", 560, 70, 340, 220),
@@ -427,35 +442,40 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     ]
   },
   {
+    // Lo primero que ve un docente nuevo. Antes cargaba tres apps enteras en
+    // iframes (una salía en blanco) y un recurso web; ahora es un escritorio
+    // de herramientas de aula, con las apps EDUmind como tarjetas que abren
+    // en otra pestaña. Un iframe de app sigue estando a un toque («Ver aquí»
+    // en la tarjeta), pero nunca por defecto.
+    //
+    // La idea de «escritorio de herramientas de aula a un toque» viene de
+    // jjdeharo/escritorio (Juan José de Haro, sobre la propuesta original
+    // «Escritorio Interactivo para el Aula» de María Teresa González,
+    // CC BY-SA 4.0, https://github.com/jjdeharo/escritorio). Se toma el
+    // enfoque, no el código ni los recursos; detalle en NOTICE y CREDITS.md.
     id: "escritorio-docente",
     name: "Escritorio docente",
-    description: "Panel de aula con apps EDUmind, recursos, tiempos y estado de trabajo.",
+    description: "Herramientas de aula a un toque y las apps EDUmind como tarjetas.",
     category: "general",
-    emoji: "🖥️",
+    icono: Monitor,
     elements: [
+      timer("Bloque de trabajo", 600, 40, 40, "focus", 300, 190),
+      semaphore("Modo de aula", 360, 40),
+      gestos(540, 40),
+      noise(920, 40),
+      spinner(["Alumno 1", "Alumno 2", "Alumno 3", "Alumno 4", "Alumno 5", "Alumno 6"], 1220, 40),
+      grupos(40, 460),
+      hubApp("miapp", 580, 460, 250, 170),
+      hubApp("pasos", 850, 460, 250, 170),
+      hubApp("motion", 1120, 460, 250, 170),
+      lanzador("https://recursos.edumind.es/", "Recursos EDUmind", 1390, 460),
       note(
-        "ESCRITORIO DOCENTE\n\nAbre apps, recursos y consignas desde un único board de clase.",
-        "#fffaf0",
-        40,
-        50,
-        360,
-        170
-      ),
-      hubApp("miapp", 430, 50, 250, 170),
-      hubApp("breath", 700, 50, 250, 170),
-      hubApp("pasos", 40, 250, 430, 300, "embed"),
-      hubApp("motion", 500, 250, 430, 300, "embed"),
-      webEmbed("https://recursos.edumind.es/", "Recursos EDUmind", 40, 590, 520, 340),
-      qr("https://edumind.es/apps-edumind/", "Apps EDUmind", 600, 590),
-      timer("Bloque de trabajo", 900, 600, 820, "focus"),
-      semaphore("Modo de aula", 750, 590),
-      note(
-        "Consigna visible:\n\n1. Entra en la app indicada\n2. Consulta el recurso\n3. Deja evidencia del trabajo",
+        "Consigna visible:\n\n1. Qué hacemos\n2. Cómo trabajamos (gesto)\n3. Cuánto tiempo (timer)",
         "#d4edda",
-        600,
-        860,
-        350,
-        160
+        580,
+        650,
+        790,
+        150
       )
     ]
   }

@@ -2,8 +2,14 @@
 // y para enlazar la nube del centro. Se prueban aquí porque son justo el sitio
 // donde una regla de seguridad se puede aflojar sin querer.
 import { describe, expect, it } from "vitest";
-import { assertBoardEmbedsAllowed, boardElementSchema, type BoardDocument } from "@edumind-board/shared";
-import { createEmptyBoard } from "./boardFactory";
+import {
+  assertBoardEmbedsAllowed,
+  boardDocumentSchema,
+  boardElementSchema,
+  type BoardDocument
+} from "@edumind-board/shared";
+import { createConnectorAnclado, createEmptyBoard } from "./boardFactory";
+import { marcoEntreCajas } from "./conectores";
 
 const base = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -76,5 +82,60 @@ describe("conectores con extremos libres", () => {
     if (resultado.type !== "connector") return;
     expect(resultado.data.desde).toEqual({ x: 0, y: 0.5 });
     expect(resultado.data.hasta).toEqual({ x: 1, y: 0.5 });
+  });
+});
+
+// Fallo del 29/12/2026: la conexión rápida creaba flechas de 24 px de lado y
+// el esquema exigía 40 a todos los elementos. El tablero se guardaba, pero al
+// recargar no validaba y `localDb` lo descartaba ENTERO: desaparecía de la
+// biblioteca. Estas pruebas atan las dos mitades (quien crea y quien valida).
+describe("flechas casi horizontales o casi verticales", () => {
+  const cajaFlujo = (x: number, y: number) => ({ x, y, width: 180, height: 100 });
+
+  it.each([
+    ["a la misma altura", cajaFlujo(60, 100), cajaFlujo(420, 100)],
+    ["con 10 px de desnivel", cajaFlujo(60, 100), cajaFlujo(420, 110)],
+    ["con 60 px de desnivel", cajaFlujo(60, 100), cajaFlujo(420, 160)],
+    ["una encima de otra", cajaFlujo(60, 100), cajaFlujo(60, 400)]
+  ])("la flecha creada entre dos cajas %s valida y el tablero carga", (_caso, origen, destino) => {
+    const flecha = createConnectorAnclado(
+      marcoEntreCajas(origen, destino),
+      "22222222-2222-4222-8222-222222222222",
+      "33333333-3333-4333-8333-333333333333",
+      3
+    );
+    expect(boardElementSchema.safeParse(flecha).success).toBe(true);
+    expect(boardDocumentSchema.safeParse(tableroCon(flecha)).success).toBe(true);
+  });
+
+  it("un tablero ya guardado con una flecha de 24 px de alto vuelve a cargar", () => {
+    // Tal cual quedó en el IndexedDB de quien lo sufrió.
+    const guardado = tableroCon({
+      ...base, type: "connector", x: 246, y: 138, width: 168, height: 24,
+      data: {
+        label: "", color: "#1a5fa8", strokeWidth: 4, style: "straight",
+        arrowStart: false, arrowEnd: true,
+        desde: { x: 0, y: 0.5 }, hasta: { x: 1, y: 0.5 }
+      }
+    });
+    const resultado = boardDocumentSchema.safeParse(guardado);
+    expect(resultado.success).toBe(true);
+    expect(resultado.data?.elements[0]).toMatchObject({ width: 168, height: 24 });
+  });
+
+  it("el mínimo rebajado es solo para flechas y sigue sin admitir tamaños absurdos", () => {
+    const flecha = (width: number, height: number) => boardElementSchema.safeParse({
+      ...base, type: "connector", width, height,
+      data: { label: "", color: "#1a5fa8", strokeWidth: 4, style: "straight", arrowStart: false, arrowEnd: true }
+    });
+    expect(flecha(200, 0).success).toBe(false);
+    expect(flecha(-24, 24).success).toBe(false);
+    expect(flecha(200, 1).success).toBe(false);
+    expect(flecha(5000, 24).success).toBe(false);
+    // El resto de elementos conserva el mínimo de 40.
+    const nota = boardElementSchema.safeParse({
+      ...base, type: "note", height: 24, data: { text: "hola", color: "#fff3c4" }
+    });
+    expect(nota.success).toBe(false);
   });
 });

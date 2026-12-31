@@ -252,3 +252,33 @@ describe("música: no se acumula", () => {
         expect((musicas[0] as { data: { modeId: string } }).data.modeId).toBe("individual");
     });
 });
+
+describe("deshacer no se lleva el estado vivo de los widgets", () => {
+    it("deshacer mover una nota no devuelve el marcador a 0-0", async () => {
+        store().addElement("marcador");
+        store().addElement("note");
+        const marcador = elementos().find((e) => e.type === "marcador")!;
+        const nota = elementos().find((e) => e.type === "note")!;
+        if (marcador.type !== "marcador") throw new Error("tipo inesperado");
+
+        // La clase juega: los botones del widget no crean punto de deshacer.
+        const jugado = marcador.data.equipos.map((eq, i) => ({ ...eq, puntos: i === 0 ? 7 : 3 }));
+        store().updateElementData(marcador.id, { equipos: jugado });
+        // El docente mueve la nota sin querer y deshace.
+        store().updateElement(nota.id, { x: nota.x + 200 });
+        store().undo();
+
+        const tras = elementos().find((e) => e.id === marcador.id);
+        expect(tras?.type === "marcador" && tras.data.equipos.map((e) => e.puntos).slice(0, 2)).toEqual([7, 3]);
+        // …y la nota sí ha vuelto a su sitio: deshacer sigue deshaciendo.
+        expect(elementos().find((e) => e.id === nota.id)?.x).toBe(nota.x);
+    });
+
+    it("lo que no es un widget vivo se deshace como siempre", async () => {
+        const { conservarEstadoVivo } = await import("./store");
+        const { createElement } = await import("./boardFactory");
+        const nota = createElement("note");
+        const editada = { ...nota, data: { ...nota.data, text: "cambiada" } } as BoardElement;
+        expect(conservarEstadoVivo([nota], [editada])[0]).toBe(nota);
+    });
+});
