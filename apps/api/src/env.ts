@@ -36,14 +36,20 @@ export const sessionSecret = (() => {
 
 export const secureCookies = appBaseUrl.startsWith("https://");
 
-export const resourcesRoot = process.env.EDUMIND_RESOURCES_ROOT ?? "/var/www/edumind_content/published";
+// Carpeta con los recursos educativos publicados. El valor por defecto es una
+// ruta relativa y generica: cada instalacion apunta EDUMIND_RESOURCES_ROOT a
+// la suya. Si la carpeta no existe, el catalogo sale vacio y nada mas.
+export const resourcesRoot = process.env.EDUMIND_RESOURCES_ROOT ?? "./data/recursos";
 export const resourcesCatalogUrl = process.env.EDUMIND_RESOURCES_CATALOG_URL ?? "https://edumind.es/es/explore/resources";
 // Quien puede embeber los recursos en un iframe. Estaba escrito a fuego con
 // los dominios de EDUmind, lo que dejaba la instalacion de cualquier otro
 // centro sin poder embeber nada suyo.
 export const resourcesFrameAncestors =
     process.env.EDUMIND_RESOURCES_FRAME_ANCESTORS ??
-    "'self' https://board.edumind.es https://*.edumind.es https://*.losmundosedufis.com";
+    "'self' https://board.edumind.es https://*.edumind.es";
+// Origenes adicionales que los recursos pueden cargar dentro de un iframe
+// (directiva frame-src), separados por espacios. Vacio por defecto.
+export const resourcesFrameSrcExtra = (process.env.EDUMIND_RESOURCES_FRAME_SRC_EXTRA ?? "").trim();
 // Música de aula. El catálogo vive JUNTO a los ficheros que describe: si se
 // resolviera aparte acabaría dependiendo del directorio de trabajo, que no es
 // el mismo en desarrollo (apps/api) que en producción (la raíz del repo).

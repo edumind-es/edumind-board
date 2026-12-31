@@ -68,7 +68,7 @@ jobs:
   # automatizar, añadir aquí un job `deploy` con:
   #   - needs: build
   #   - environment: production   (con revisión manual requerida)
-  #   - secrets: SSH_HOST, SSH_USER, SSH_KEY, SSH_PORT (2122)
+  #   - secrets: SSH_HOST, SSH_USER, SSH_KEY, SSH_PORT
   #   - pasos: descargar artefacto, backup del despliegue actual, rsync/scp a
-  #     /var/www/edumind_board, migraciones, restart del servicio API,
+  #     la carpeta de la aplicación en el servidor, migraciones, restart del servicio API,
   #     smoke HTTP y verificación de la PWA (ver docs/ARCHITECTURE.md §11).
