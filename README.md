@@ -96,7 +96,7 @@ Monorepo con tres paquetes: `apps/web` (PWA, React + Konva), `apps/api`
 | Añadir una actividad guiada | `apps/web/src/activities/catalog.ts` (`ACTIVITY_BLUEPRINTS`); `npm --workspace @edumind-board/web run check:activities` la valida |
 | Añadir una app al hub o un dominio embebible | `apps/web/src/lib/hubApps.ts`; lista blanca en `packages/shared/src/schemas.ts` (y el `frame-src` de tu CSP) |
 | Cambiar los textos de los dictados o los niveles de voz | `apps/web/src/lib/dictados.ts`, `apps/web/src/lib/nivelesVoz.ts` |
-| Cambiar colores y tipografía | Tokens en `apps/web/public/vendor/lamina-v1.css` y `apps/web/src/styles.css` (temas `.theme-*`) |
+| Cambiar colores y tipografía | Tokens en `apps/web/src/vendor/lamina-v1.css` y `apps/web/src/styles.css` (temas `.theme-*`) |
 | Traducir | Los textos están en los propios componentes y en los ficheros anteriores; no hay capa i18n todavía |
 
 Compilar: `npm run build` (antes, `npm --workspace @edumind-board/shared run build`).
