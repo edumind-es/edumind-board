@@ -5,6 +5,7 @@
 // valor por defecto (0,0.5 → 1,0.5) es la flecha horizontal de siempre.
 import { Arrow, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 export function ConnectorWidget({ element }: { element: Extract<BoardElement, { type: "connector" }> }) {
   const { label, color, strokeWidth, style, arrowStart, arrowEnd, desde, hasta } = element.data;
@@ -53,9 +54,9 @@ export function ConnectorWidget({ element }: { element: Extract<BoardElement, { 
         lineJoin="round" />
       {label ? (
         <>
-          <Rect x={midX - 76} y={midY - 18} width={152} height={36} fill="#ffffff" stroke="#d7e0e7" cornerRadius={6} />
+          <Rect x={midX - 76} y={midY - 18} width={152} height={36} fill={TOKENS.blanco} stroke={TOKENS.linea} cornerRadius={6} />
           <Text text={label} x={midX - 68} y={midY - 9} width={136} height={20}
-            align="center" fill="#22302f" fontSize={14} ellipsis />
+            align="center" fill={TOKENS.tinta} fontSize={14} ellipsis />
         </>
       ) : null}
     </>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, FileText, Plus, Search, X } from "lucide-react";
+import { BookOpen, ExternalLink, FileText, Plus, Search } from "lucide-react";
 import { listResources, type EduResource } from "../lib/api";
+import { Panel } from "./ui/Panel";
 
 type ResourcePickerProps = {
   onClose: () => void;
@@ -43,16 +44,8 @@ export function ResourcePicker({ onClose, onAdd }: ResourcePickerProps) {
   }, [resources]);
 
   return (
-    <div className="resource-picker" role="dialog" aria-label="Recursos EDUmind">
-      <div className="resource-picker-header">
-        <div>
-          <strong>Recursos EDUmind</strong>
-          <span>{resources.length} recurso{resources.length === 1 ? "" : "s"} disponible{resources.length === 1 ? "" : "s"}</span>
-        </div>
-        <button type="button" className="icon-only" title="Cerrar" onClick={onClose}>
-          <X size={17} />
-        </button>
-      </div>
+    <Panel className="resource-picker" titulo="Recursos EDUmind" icono={BookOpen} onClose={onClose}
+      subtitulo={`${resources.length} recurso${resources.length === 1 ? "" : "s"} disponible${resources.length === 1 ? "" : "s"}`}>
 
       <label className="resource-search">
         <Search size={16} />
@@ -92,6 +85,6 @@ export function ResourcePicker({ onClose, onAdd }: ResourcePickerProps) {
           </article>
         ))}
       </div>
-    </div>
+    </Panel>
   );
 }

@@ -2,31 +2,44 @@
 //
 // Antes solo existía el widget «App Hub», enterrado en Manipulativos y con
 // Motion siempre por defecto: llegar a Quiz o a Robótica costaba tres pasos.
-import { Grid2x2, X } from "lucide-react";
+import { Grid2x2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { HUB_APPS, type HubAppId } from "../lib/hubApps";
+import { Panel } from "./ui/Panel";
+
+type Extra = { id: string; label: string; icon: LucideIcon; onClick: () => void };
 
 export function AppsPanel({
   onInsert,
-  onClose
+  onClose,
+  extras = []
 }: {
   /** modo "express" = tarjeta de lanzamiento; "embed" = la app dentro. */
   onInsert: (appId: HubAppId, modo: "express" | "embed") => void;
   onClose: () => void;
+  /** Accesos que viven en este mismo menú (Respirar, Música…), antes botones sueltos de la barra. */
+  extras?: Extra[];
 }) {
   return (
-    <div className="tool-palette apps-panel" role="dialog" aria-label="Apps EDUmind">
-      <div className="apps-header">
-        <div className="tool-palette-title"><Grid2x2 size={16} /> Apps EDUmind</div>
-        <button type="button" className="icon-only" aria-label="Cerrar" onClick={onClose}><X size={16} /></button>
-      </div>
+    <Panel className="tool-palette apps-panel" titulo="Apps EDUmind" icono={Grid2x2} onClose={onClose}>
       <p className="apps-sub">
         Ponla como tarjeta (se abre al pulsar) o empotrada, con la app funcionando dentro del tablero.
       </p>
 
+      {extras.length > 0 && (
+        <div className="tool-palette-grid apps-extras">
+          {extras.map((extra) => (
+            <button key={extra.id} type="button" onClick={extra.onClick}>
+              <extra.icon size={18} aria-hidden="true" />
+              <span>{extra.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="apps-lista">
         {HUB_APPS.map((app) => (
           <div key={app.id} className="apps-item" style={{ borderColor: app.color }}>
-            <span className="apps-emoji" style={{ background: app.bgColor }}>{app.emoji}</span>
+            <span className="apps-emoji" style={{ background: app.bgColor, color: app.color }}><app.icono size={22} aria-hidden="true" /></span>
             <div className="apps-texto">
               <strong>{app.name}</strong>
               <small>{app.description}</small>
@@ -38,6 +51,6 @@ export function AppsPanel({
           </div>
         ))}
       </div>
-    </div>
+    </Panel>
   );
 }

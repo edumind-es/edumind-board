@@ -1,6 +1,7 @@
 // Helpers compartidos por los widgets del canvas.
 import { useEffect, useState } from "react";
 import { Group, Image, Rect, Text } from "react-konva";
+import { TOKENS } from "../../lib/tokens";
 
 export function useCanvasImage(url: string) {
   const [image, setImage] = useState<HTMLImageElement | null>(null);
@@ -43,7 +44,7 @@ export function withAlpha(hex: string, alpha: number) {
 export function CountBadge({ x, y, text, color }: { x: number; y: number; text: string; color: string }) {
   return (
     <Group x={x} y={y} listening={false}>
-      <Rect width={46} height={24} fill="#ffffff" stroke={color} strokeWidth={1.2} cornerRadius={12} />
+      <Rect width={46} height={24} fill={TOKENS.blanco} stroke={color} strokeWidth={1.2} cornerRadius={12} />
       <Text text={text} width={46} y={4} align="center" fill={color} fontSize={12} fontStyle="bold" />
     </Group>
   );
@@ -67,8 +68,12 @@ export function MiniControl({
       opacity={disabled ? 0.35 : 1}
       onClick={(e) => { e.cancelBubble = true; if (!disabled) onClick(); }}
       onTap={(e) => { e.cancelBubble = true; if (!disabled) onClick(); }}>
-      <Rect width={28} height={24} fill="#ffffff" stroke="#d7e0e7" strokeWidth={1} cornerRadius={6} />
-      <Text text={label} width={28} y={4} align="center" fill="#172b2a" fontSize={13} fontStyle="bold" />
+      {/* Zona de toque de 40×40 alrededor del botón de 28×24: se ve igual,
+          pero un dedo en la pizarra lo acierta. Los dos botones van a 40 px de
+          paso, así que las zonas se tocan sin pisarse. */}
+      <Rect x={-6} y={-8} width={40} height={40} fill="transparent" />
+      <Rect width={28} height={24} fill={TOKENS.blanco} stroke={TOKENS.linea} strokeWidth={1} cornerRadius={6} />
+      <Text text={label} width={28} y={4} align="center" fill={TOKENS.tinta} fontSize={13} fontStyle="bold" />
     </Group>
   );
 }

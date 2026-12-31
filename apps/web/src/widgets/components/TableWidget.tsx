@@ -1,6 +1,7 @@
 // Tabla editable con fila de cabecera opcional.
 import { Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 export function TableWidget({ element }: { element: Extract<BoardElement, { type: "table" }> }) {
   const { rows, cols, cells, headerRow, borderColor, headerBg, fontSize } = element.data;
@@ -12,7 +13,7 @@ export function TableWidget({ element }: { element: Extract<BoardElement, { type
   // Fondo y borde exterior
   shapes.push(
     <Rect key="bg" width={element.width} height={element.height}
-      fill="#fffaf0" stroke={borderColor} strokeWidth={2} cornerRadius={4} />
+      fill={TOKENS.papelWidget} stroke={borderColor} strokeWidth={2} cornerRadius={4} />
   );
 
   for (let r = 0; r < rows; r++) {
@@ -34,7 +35,7 @@ export function TableWidget({ element }: { element: Extract<BoardElement, { type
           <Text key={`t${r}-${c}`}
             text={text} x={x + pad} y={y + (cellH - fz) / 2}
             width={cellW - pad * 2} height={fz * 1.2}
-            fill="#22302f" fontSize={fz}
+            fill={TOKENS.tinta} fontSize={fz}
             fontStyle={isHeader ? "bold" : "normal"}
             align="center" wrap="none" ellipsis />
         );

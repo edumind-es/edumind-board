@@ -1,3 +1,4 @@
+import { TOKENS } from "./tokens";
 // Los cinco niveles de voz de aula (más el silencio), de biblioteca a patio.
 //
 // La escala es la misma que usa el alumnado de viva voz: no hablamos de
@@ -18,7 +19,7 @@ export const NIVELES_VOZ: NivelVoz[] = [
   { nivel: 2, nombre: "Voz baja",   ejemplo: "En pareja",   color: "#93b23c", desde: 24 },
   { nivel: 3, nombre: "Voz normal", ejemplo: "En grupo",    color: "#e0a72e", desde: 40 },
   { nivel: 4, nombre: "Voz alta",   ejemplo: "A la clase",  color: "#e2792f", desde: 58 },
-  { nivel: 5, nombre: "Patio",      ejemplo: "A gritos",    color: "#d94b3d", desde: 78 }
+  { nivel: 5, nombre: "Patio",      ejemplo: "A gritos",    color: TOKENS.acentoProfundo, desde: 78 }
 ];
 
 export const NIVEL_MAXIMO = 5;

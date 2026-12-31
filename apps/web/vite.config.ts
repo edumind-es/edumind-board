@@ -19,6 +19,19 @@ export default defineConfig({
       injectRegister: null,
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,webmanifest,woff,woff2}"],
+        // El motor 3D (unos 910 kB) NO se precachea: solo lo piden Mates3D y
+        // el mapa mental, y precachearlo descargaba 1,9 MB en la primera
+        // visita compitiendo con el arranque en la wifi del centro. Se cachea
+        // la primera vez que alguien lo usa (runtimeCaching, abajo).
+        // scripts/check-arranque-3d.mjs vigila que no vuelva al precaché.
+        globIgnores: ["**/vendor-3d-*.js"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/assets\/vendor-3d-[^/]+\.js$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: { cacheName: "edumind-board-3d", expiration: { maxEntries: 2 } }
+          }
+        ],
         navigateFallback: "/index.html",
         // El API y los streams SSE nunca pasan por el service worker
         navigateFallbackDenylist: [/^\/api\//],

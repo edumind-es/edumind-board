@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Image, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 export function QRWidget({ element }: { element: Extract<BoardElement, { type: "qr" }> }) {
   const [qrImage, setQrImage] = useState<HTMLImageElement | null>(null);
@@ -14,7 +15,7 @@ export function QRWidget({ element }: { element: Extract<BoardElement, { type: "
       .then(({ default: QRCode }) => QRCode.toDataURL(text || " ", {
         width: Math.max(64, size),
         margin: 1,
-        color: { dark: fgColor ?? "#22302f", light: bgColor ?? "#ffffff" }
+        color: { dark: fgColor ?? TOKENS.tinta, light: bgColor ?? TOKENS.blanco }
       }))
       .then((url: string) => {
         if (cancelled) return;
@@ -31,7 +32,7 @@ export function QRWidget({ element }: { element: Extract<BoardElement, { type: "
 
   return (
     <>
-      <Rect width={element.width} height={element.height} fill={bgColor ?? "#ffffff"} cornerRadius={8} />
+      <Rect width={element.width} height={element.height} fill={bgColor ?? TOKENS.blanco} cornerRadius={8} />
       {qrImage ? (
         <Image image={qrImage} x={qrX} y={8} width={qrSize} height={qrSize} />
       ) : (
@@ -40,7 +41,7 @@ export function QRWidget({ element }: { element: Extract<BoardElement, { type: "
       )}
       {label ? (
         <Text text={label} y={element.height - 30} width={element.width}
-          align="center" fill={fgColor ?? "#22302f"} fontSize={13} />
+          align="center" fill={fgColor ?? TOKENS.tinta} fontSize={13} />
       ) : null}
     </>
   );

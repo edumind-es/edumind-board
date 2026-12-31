@@ -35,8 +35,15 @@ comerciales.
 
 ## Tipografías
 
-No se incluye ni se carga ninguna tipografía ajena: el sistema visual
-(`apps/web/public/vendor/lamina-v1.css`, propio) usa las fuentes del sistema.
+El sistema visual (`apps/web/src/vendor/lamina-v1.css`, propio) usa dos
+tipografías libres servidas desde el propio servidor (`apps/web/src/fuentes/`,
+subconjuntos latin y latin-ext; nunca desde Google Fonts), ambas bajo la
+**SIL Open Font License 1.1** (`apps/web/src/fuentes/OFL.txt`):
+
+| Tipografía | Autoría | Origen |
+|---|---|---|
+| Poppins | Indian Type Foundry (Jonny Pinhorn, Ninad Kale) | https://github.com/itfoundry/Poppins |
+| Bricolage Grotesque | Mathieu Triay | https://github.com/ateliertriay/bricolage |
 
 ## Iconos
 

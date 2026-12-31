@@ -7,6 +7,7 @@ import type { BoardElement, MindmapEdge, MindmapNode } from "@edumind-board/shar
 import { useBoardStore } from "../lib/store";
 import { newId } from "../lib/ids";
 import { branchColor, edgePath, midpoint, nodeDepths, radialLayout, type Point } from "../lib/mindmap";
+import { TOKENS } from "../lib/tokens";
 
 type MindmapElement = Extract<BoardElement, { type: "mindmap" }>;
 
@@ -255,7 +256,7 @@ export default function MindMapCanvas({ element, liveControls, persist }: Props)
             const b = linkTarget ? center(linkTarget) ?? linkDrag.punto : linkDrag.punto;
             return (
               <path d={edgePath(a, b, element.data.edgeStyle)} fill="none"
-                stroke="#c45d3e" strokeWidth={2.5} strokeDasharray="8 6" />
+                stroke={TOKENS.acento} strokeWidth={2.5} strokeDasharray="8 6" />
             );
           })()}
         </svg>

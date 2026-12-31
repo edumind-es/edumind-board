@@ -1,12 +1,12 @@
 # Dependencies
 node_modules/
 vendor/
-# ...pero `apps/web/public/vendor/` NO es una dependencia: es el sistema de
-# diseno Lamina vendorizado, y el index.html lo carga con
-# <link href="/vendor/lamina-v1.css">. La regla de arriba (pensada para
-# Composer) lo dejaba fuera de la release publica, asi que quien clonaba se
-# quedaba sin los estilos y sin ningun error que lo explicara.
-!apps/web/public/vendor/
+# ...pero `apps/web/src/vendor/` NO es una dependencia: es el sistema de
+# diseno Lamina vendorizado, que main.tsx importa
+# (`import "./vendor/lamina-v1.css"`). La regla de arriba (pensada para
+# Composer) lo dejaria fuera de la release publica y el build fallaria al
+# clonar. Hasta diciembre de 2026 vivia en `apps/web/public/vendor/`.
+!apps/web/src/vendor/
 venv/
 .venv/
 __pycache__/

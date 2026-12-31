@@ -28,6 +28,7 @@ class EventSourceFalso {
 vi.stubGlobal("EventSource", EventSourceFalso as unknown as typeof EventSource);
 
 const { SalaPanel } = await import("./SalaPanel");
+const { useBoardStore } = await import("../lib/store");
 
 const TABLERO = {
     id: "b1", title: "Tablero", theme: "clay", elements: [], ink: [],
@@ -37,12 +38,14 @@ const TABLERO = {
 
 function pintar() {
     const onClose = vi.fn();
-    render(<SalaPanel code="ABC123" board={TABLERO} onClose={onClose} />);
+    render(<SalaPanel code="ABC123" onClose={onClose} />);
     return { onClose };
 }
 
 beforeEach(() => {
     vi.clearAllMocks();
+    // El panel lee el tablero del store (antes lo recibía por prop)
+    useBoardStore.setState({ board: TABLERO });
     EventSourceFalso.ultima = null;
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
 });
@@ -92,7 +95,7 @@ describe("SalaPanel", () => {
     });
 
     it("al desmontar cierra la conexión: si no, se acumulan por cada apertura", () => {
-        const { unmount } = render(<SalaPanel code="ABC123" board={TABLERO} onClose={vi.fn()} />);
+        const { unmount } = render(<SalaPanel code="ABC123" onClose={vi.fn()} />);
         const es = EventSourceFalso.ultima!;
         unmount();
         expect(es.cerrada).toBe(true);

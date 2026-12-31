@@ -1,10 +1,11 @@
 // Historial de versiones publicadas del board activo.
 // Permite restaurar cualquier snapshot como borrador local actual.
 import { useEffect, useState } from "react";
-import { History, RotateCcw, X } from "lucide-react";
+import { History, RotateCcw } from "lucide-react";
 import type { BoardDocument } from "@edumind-board/shared";
 import { getBoardVersion, listBoardVersions, type BoardVersionSummary } from "../lib/api";
 import { confirmDialog, toast } from "./ui/feedback";
+import { Panel } from "./ui/Panel";
 
 type Props = {
   boardId: string;
@@ -47,14 +48,7 @@ export function VersionHistory({ boardId, onRestore, onClose }: Props) {
   }
 
   return (
-    <div className="version-history" role="dialog" aria-label="Historial de versiones">
-      <header>
-        <History size={17} aria-hidden="true" />
-        <strong>Historial de versiones</strong>
-        <button type="button" className="icon-only" aria-label="Cerrar historial" onClick={onClose}>
-          <X size={16} />
-        </button>
-      </header>
+    <Panel className="version-history" titulo="Historial de versiones" icono={History} onClose={onClose} cerrarLabel="Cerrar historial">
 
       {error && <p className="version-empty">No se pudo cargar el historial. ¿Has publicado este board alguna vez?</p>}
       {!error && versions === null && <p className="version-empty">Cargando…</p>}
@@ -83,6 +77,6 @@ export function VersionHistory({ boardId, onRestore, onClose }: Props) {
           ))}
         </ul>
       )}
-    </div>
+    </Panel>
   );
 }

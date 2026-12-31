@@ -4,17 +4,23 @@
 import { Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Group, Layer, Rect, Stage, Transformer } from "react-konva";
-import type Konva from "konva";
-import { isAllowedEmbedUrl, type BoardDocument, type BoardElement, type BoardInkObject } from "@edumind-board/shared";
+import Konva from "konva";
+import { LADO_MINIMO_CONECTOR, isAllowedEmbedUrl, type BoardDocument, type BoardElement, type BoardInkObject } from "@edumind-board/shared";
 import { useBoardStore } from "../lib/store";
+import { conRecuperacion } from "../lib/cargaChunk";
 import { getHubApp } from "../lib/hubApps";
 import { renderWidget } from "../widgets/renderers";
 import { withEmbedParams } from "../widgets/components/HubWidget";
-import { X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
+import { ALTO_MANDO_MUSICA, MandoSoundcloud, esReproductorSoundcloud } from "./MandoSoundcloud";
 import { ReproductorMusica } from "./ReproductorMusica";
 import { GlobalInkLayer, renderInkObject } from "./GlobalInkLayer";
 import { ConexionRapida } from "./ConexionRapida";
+import { AccionesWidget } from "./AccionesWidget";
+import { EditorTexto } from "./EditorTexto";
 import { ArchivoOverlay } from "./ArchivoOverlay";
+import { TOKENS } from "../lib/tokens";
+import { urlParaVer } from "../lib/visorPdf";
 
 // Nombre de host legible para la tarjeta-lanzador (sin www.).
 function hostOf(url: string) {
@@ -26,14 +32,17 @@ function hostOf(url: string) {
 }
 
 function openInNewTab(url: string) {
-  window.open(url, "_blank", "noopener,noreferrer");
+  // En la PDI (Chrome Android, sin visor PDF) un PDF de edumind.es va al visor pdf.js
+  window.open(urlParaVer(url), "_blank", "noopener,noreferrer");
 }
 
 // Escena WebGL de manipulativos 3D: chunk aparte, solo se descarga si el
 // board contiene un widget mates3d.
-const Mates3DSceneLazy = lazy(() => import("../three/Mates3DScene"));
+// Con recuperación: si el chunk no llega (versión vieja anclada tras un
+// despliegue), se activa la versión pendiente y se recarga una vez.
+const Mates3DSceneLazy = lazy(conRecuperacion(() => import("../three/Mates3DScene")));
 // Editor de mapa mental: chunk aparte, solo si el board tiene un widget mindmap.
-const MindMapCanvasLazy = lazy(() => import("./MindMapCanvas"));
+const MindMapCanvasLazy = lazy(conRecuperacion(() => import("./MindMapCanvas")));
 
 type BoardCanvasProps = {
   /** Prop explícito para vistas de solo lectura (AulaView, ShareView) que
@@ -57,8 +66,17 @@ const EMPTY_INK: BoardInkObject[] = [];
 // Umbral de imantado en px de pantalla para bordes/centros de otros elementos
 const SNAP_THRESHOLD = 6;
 
+// Lado mínimo al redimensionar a mano. Una flecha casi horizontal mide de alto
+// lo que permite el esquema (LADO_MINIMO_CONECTOR): con el suelo general de 40
+// saltaba a 40 px en cuanto se tocaba un tirador y dejaba de apuntar adonde
+// apuntaba. El resto de elementos conserva los 40 de siempre.
+const LADO_MINIMO_GENERAL = 40;
+function ladoMinimoDe(element: BoardElement) {
+  return element.type === "connector" ? LADO_MINIMO_CONECTOR : LADO_MINIMO_GENERAL;
+}
+
 function isInkContainerElement(element: BoardElement) {
-  return ["grid", "guidelines", "table", "base10", "drawing", "fraction", "algorithm", "logic"].includes(element.type);
+  return ["grid", "guidelines", "table", "base10", "drawing", "fraction", "algorithm", "calculo", "logic"].includes(element.type);
 }
 
 type SnapGuide = { orientation: "v" | "h"; position: number };
@@ -115,6 +133,15 @@ type ElementNodeProps = {
   anchoredInk: BoardInkObject[];
 };
 
+/** Tipos que se repintan solos y van en la capa viva (ver BoardCanvas). */
+// Cuánto tiene que moverse el dedo para que un toque pase a ser arrastre.
+// Konva trae 3 px, que en una pizarra táctil es casi cualquier toque: al
+// pulsar «Iniciar» el widget se movía un poco y el botón no hacía nada
+// (un arrastre anula el toque). Con 8 px un toque es un toque.
+Konva.dragDistance = 8;
+
+const TIPOS_VIVOS = new Set<BoardElement["type"]>(["timer", "clock", "noise", "spinner", "dice", "cronometro", "metronomo"]);
+
 // memo: un cambio en un elemento no re-renderiza los demás nodos del board.
 const ElementNode = memo(function ElementNode({
   element, readonly, liveControls, onLongPress, onLiveFrameChange, onSnapDrag, guestMode, anchoredInk
@@ -155,6 +182,8 @@ const ElementNode = memo(function ElementNode({
       opacity={element.opacity} draggable={!readonly && !element.locked && !isDrawMode}
       onClick={handleSelect}
       onTap={handleSelect}
+      onDblClick={(e) => { if (!readonly && (element.type === "note" || element.type === "text")) { e.cancelBubble = true; useBoardStore.getState().setEditandoTexto(element.id); } }}
+      onDblTap={(e) => { if (!readonly && (element.type === "note" || element.type === "text")) { e.cancelBubble = true; useBoardStore.getState().setEditandoTexto(element.id); } }}
       onTouchStart={() => { if (!readonly) startLongPress(); }}
       onTouchMove={() => { touchMovedRef.current = true; cancelLongPress(); }}
       onTouchEnd={cancelLongPress}
@@ -245,6 +274,7 @@ export const BoardCanvas = memo(function BoardCanvas({
   const setSelectedId = useBoardStore((s) => s.setSelectedId);
   const selectedId = useBoardStore((s) => s.selectedId);
   const selectedIds = useBoardStore((s) => s.selectedIds);
+  const editandoTextoId = useBoardStore((s) => s.editandoTextoId);
   const setSelectedIds = useBoardStore((s) => s.setSelectedIds);
   const globalInkMode = useBoardStore((s) => s.globalInkMode);
   const inkTool = useBoardStore((s) => s.inkTool);
@@ -264,14 +294,28 @@ export const BoardCanvas = memo(function BoardCanvas({
   const [rubberRect, setRubberRect] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   // Evita que el clic sintético tras un arrastre de marco borre la selección recién hecha
   const suppressStageClickRef = useRef(false);
+  // `touchcancel` nativo del lienzo; ver endTouchGesture.
+  const alCancelarToqueRef = useRef<() => void>(() => {});
+  const hayTablero = Boolean(board);
+  useEffect(() => {
+    const contenido = stageRef.current?.content;
+    if (!contenido) return;
+    const alCancelar = () => alCancelarToqueRef.current();
+    contenido.addEventListener("touchcancel", alCancelar);
+    return () => contenido.removeEventListener("touchcancel", alCancelar);
+  }, [hayTablero]);
 
   useEffect(() => {
     const measure = () => {
       const rect = shellRef.current?.getBoundingClientRect();
-      setStageSize({
+      const size = {
         width: Math.max(320, Math.round(rect?.width ?? window.innerWidth)),
         height: Math.max(240, Math.round(rect?.height ?? window.innerHeight))
-      });
+      };
+      setStageSize(size);
+      // El store lo necesita para colocar los elementos nuevos en el centro
+      // de lo que se ve (no en una esquina fija del tablero).
+      useBoardStore.getState().setVistaPx(size);
     };
     measure();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
@@ -358,6 +402,12 @@ export const BoardCanvas = memo(function BoardCanvas({
   if (!board) return null;
 
   const sortedElements = [...board.elements].sort((a, b) => a.zIndex - b.zIndex);
+  // Los widgets que se repintan solos (temporizador cada 250 ms, reloj cada
+  // segundo, medidor a 60 fps, ruleta y dados en animación) van en una Layer
+  // aparte: cada tic redibuja solo esa capa y no todos los textos del tablero.
+  // Van siempre por encima de los estáticos; es el precio de la capa.
+  const elementosEstaticos = sortedElements.filter((el) => !TIPOS_VIVOS.has(el.type));
+  const elementosVivos = sortedElements.filter((el) => TIPOS_VIVOS.has(el.type));
   const selectedInkAnchor = selectedId
     ? sortedElements.find((element) => element.id === selectedId && isInkContainerElement(element))
     : null;
@@ -389,10 +439,12 @@ export const BoardCanvas = memo(function BoardCanvas({
     el: BoardElement,
     frame: Partial<Pick<BoardElement, "x" | "y" | "width" | "height" | "rotation">>
   ) => {
-    if (!["iframe", "file", "hub", "mates3d", "mindmap"].includes(el.type)) return;
+    // «musica» faltaba en esta lista: al arrastrar el reproductor de la
+    // pizarra, la caja se quedaba atrás y saltaba a su sitio al soltar.
+    if (!["iframe", "file", "hub", "mates3d", "mindmap", "musica"].includes(el.type)) return;
     const shell = overlayDivRef.current?.querySelector(`[data-overlay-id="${el.id}"]`) as HTMLElement | null;
     if (!shell) return;
-    const next = { ...el, ...frame };
+    const next = { ...el, ...frame } as BoardElement;
     const shellStyle = overlayShellStyle(next);
     shell.style.left = String(shellStyle.left);
     shell.style.top = String(shellStyle.top);
@@ -400,13 +452,21 @@ export const BoardCanvas = memo(function BoardCanvas({
     shell.style.height = String(shellStyle.height);
     shell.style.transform = String(shellStyle.transform);
 
-    const inner = shell.querySelector("iframe, .mates3d-frame") as HTMLElement | null;
+    const inner = shell.querySelector("iframe, .mates3d-frame, .musica-frame") as HTMLElement | null;
     if (!inner) return;
     const frameStyle = overlayFrameStyle(next);
     inner.style.left = `${Number(frameStyle.left ?? 0)}px`;
     inner.style.top = `${Number(frameStyle.top ?? 0)}px`;
     inner.style.width = `${Number(frameStyle.width ?? 0)}px`;
     inner.style.height = `${Number(frameStyle.height ?? 0)}px`;
+
+    const mando = shell.querySelector(".mando-musica") as HTMLElement | null;
+    if (mando) {
+      const m = mandoStyle(next);
+      mando.style.left = `${Number(m.left)}px`;
+      mando.style.top = `${Number(m.top)}px`;
+      mando.style.width = `${Number(m.width)}px`;
+    }
   };
   syncOverlayFrameRef.current = syncOverlayFrame;
 
@@ -428,32 +488,88 @@ export const BoardCanvas = memo(function BoardCanvas({
 
   const clearSnapGuides = () => setSnapGuides((prev) => (prev.length ? [] : prev));
 
-  const overlayFrameStyle = (el: Pick<BoardElement, "id" | "type" | "width" | "height">): CSSProperties => {
+  // Qué clase de overlay es cada elemento. Tres comportamientos:
+  //  · «grande»: apps, 3D y mapa mental; siempre responden y llevan asas anchas.
+  //  · «directo»: el reproductor de la pizarra y la tarjeta-lanzador. Son
+  //    botones nuestros, no una web ajena, así que responden al primer toque
+  //    (antes el primero sólo seleccionaba) y se mueven por las asas.
+  //  · el resto (webs incrustadas, PDF): hay que seleccionarlos para usarlos,
+  //    porque si no no habría forma de arrastrarlos.
+  const claseOverlay = (el: { type: string; data?: unknown }) => {
+    const datos = (el.data ?? {}) as { mode?: string; url?: string };
+    const grande = el.type === "hub" || el.type === "mates3d" || el.type === "mindmap";
+    const lanzador = el.type === "iframe" && datos.mode === "launcher";
+    const directo = el.type === "musica" || lanzador;
+    // El reproductor de SoundCloud lleva debajo un mando nuestro.
+    const mando = el.type === "iframe" && !lanzador && esReproductorSoundcloud(datos.url ?? "") ? ALTO_MANDO_MUSICA : 0;
+    return { grande, directo, mando };
+  };
+
+  const overlayFrameStyle = (el: Pick<BoardElement, "id" | "type" | "width" | "height"> & { data?: unknown }): CSSProperties => {
     const z = board.viewport.zoom;
-    const alwaysInteractive = el.type === "hub" || el.type === "mates3d" || el.type === "mindmap";
-    const isInteractive = alwaysInteractive || readonly || presentation || selectedId === el.id;
-    const topHandle = !readonly && !presentation && isInteractive ? Math.min(alwaysInteractive ? 42 : 28, el.height * 0.18) : 0;
-    const sideHandle = !readonly && !presentation && isInteractive ? Math.min(alwaysInteractive ? 18 : 12, el.width * 0.08) : 0;
+    const { grande, directo, mando } = claseOverlay(el);
+    const siempre = grande || directo;
+    const isInteractive = siempre || readonly || presentation || selectedId === el.id;
+    const topHandle = !readonly && !presentation && isInteractive ? Math.min(grande ? 42 : 28, el.height * 0.18) : 0;
+    const sideHandle = !readonly && !presentation && isInteractive ? Math.min(grande ? 18 : 12, el.width * 0.08) : 0;
 
     return {
       left: sideHandle * z,
       top: topHandle * z,
       width: Math.max(24, (el.width - sideHandle * 2) * z),
-      height: Math.max(24, (el.height - topHandle - sideHandle) * z),
+      height: Math.max(24, (el.height - topHandle - sideHandle) * z - mando),
       pointerEvents: isInteractive ? "auto" : "none"
+    };
+  };
+
+  // El mando va justo debajo del marco, con su mismo ancho.
+  const mandoStyle = (el: Pick<BoardElement, "id" | "type" | "width" | "height"> & { data?: unknown }) => {
+    const marco = overlayFrameStyle(el);
+    return {
+      left: Number(marco.left),
+      top: Number(marco.top) + Number(marco.height),
+      width: Number(marco.width),
+      height: ALTO_MANDO_MUSICA
     };
   };
 
   const overlayClassName = (id: string) => {
     const el = board.elements.find((element) => element.id === id);
     const selected = selectedId === id;
-    const interactive = el?.type === "hub" || el?.type === "mates3d" || el?.type === "mindmap" || readonly || presentation || selected;
+    const clase = el ? claseOverlay(el) : { grande: false, directo: false };
+    const interactive = clase.grande || clase.directo || readonly || presentation || selected;
     return [
       "embed-overlay",
       selected ? "is-selected" : "",
-      interactive ? "is-interactive" : ""
+      interactive ? "is-interactive" : "",
+      clase.directo ? "is-directo" : ""
     ].filter(Boolean).join(" ");
   };
+
+  // ── Zoom imperativo ────────────────────────────────────────────────────
+  // Cada muesca de la rueda y cada frame del pinch mueven el Stage de Konva
+  // directamente y esconden los overlays HTML; el viewport se guarda en el
+  // store UNA vez, al terminar el gesto. Antes cada muesca creaba un tablero
+  // nuevo → re-render de toda la app + guardado + lista + nube + sala.
+  const zoomCommitRef = useRef<number | null>(null);
+  const aplicarViewport = (stage: Konva.Stage, x: number, y: number, zoom: number) => {
+    stage.position({ x, y });
+    stage.scale({ x: zoom, y: zoom });
+    stage.batchDraw();
+    if (overlayDivRef.current) {
+      overlayDivRef.current.style.opacity = "0";
+      overlayDivRef.current.style.transition = "none";
+    }
+  };
+  const confirmarViewport = (stage: Konva.Stage) => {
+    if (overlayDivRef.current) {
+      overlayDivRef.current.style.opacity = "1";
+      overlayDivRef.current.style.transition = "opacity 0.1s";
+    }
+    if (readonly) return;
+    updateBoard({ viewport: { x: stage.x(), y: stage.y(), zoom: stage.scaleX() } });
+  };
+  useEffect(() => () => { if (zoomCommitRef.current) window.clearTimeout(zoomCommitRef.current); }, []);
 
   const onWheel = (event: Konva.KonvaEventObject<WheelEvent>) => {
     if (readonly) return;
@@ -465,7 +581,9 @@ export const BoardCanvas = memo(function BoardCanvas({
     if (!pointer) return;
     const mp = { x: (pointer.x - stage.x()) / oldScale, y: (pointer.y - stage.y()) / oldScale };
     const next = Math.min(4, Math.max(0.15, event.evt.deltaY > 0 ? oldScale / 1.04 : oldScale * 1.04));
-    updateBoard({ viewport: { x: pointer.x - mp.x * next, y: pointer.y - mp.y * next, zoom: next } });
+    aplicarViewport(stage, pointer.x - mp.x * next, pointer.y - mp.y * next, next);
+    if (zoomCommitRef.current) window.clearTimeout(zoomCommitRef.current);
+    zoomCommitRef.current = window.setTimeout(() => { zoomCommitRef.current = null; confirmarViewport(stage); }, 160);
   };
 
   const onTouchMove = (event: Konva.KonvaEventObject<TouchEvent>) => {
@@ -498,19 +616,31 @@ export const BoardCanvas = memo(function BoardCanvas({
       x: (start.center.x - start.x) / start.scale,
       y: (start.center.y - start.y) / start.scale
     };
-    updateBoard({
-      viewport: {
-        x: center.x - boardPoint.x * next,
-        y: center.y - boardPoint.y * next,
-        zoom: next
-      }
-    });
+    aplicarViewport(stage, center.x - boardPoint.x * next, center.y - boardPoint.y * next, next);
   };
 
   const endTouchGesture = () => {
+    const habiaPinch = pinchRef.current !== null;
     pinchRef.current = null;
-    stageRef.current?.draggable(!readonly && !globalInkMode && !marqueeMode);
+    const stage = stageRef.current;
+    stage?.draggable(!readonly && !globalInkMode && !marqueeMode);
+    if (!stage) return;
+    // Si el Stage se ha quedado en un sitio distinto del viewport guardado, lo
+    // confirmamos aunque no conste pinch: la barra de acciones, el botón de
+    // borrar y los overlays se colocan con el viewport del store, y el lienzo
+    // con el del Stage. Desfasados, en la PDI se veía el menú del widget en un
+    // sitio y su contenido en otro (o fuera de la pantalla).
+    const vp = board.viewport;
+    const desfasado = stage.x() !== vp.x || stage.y() !== vp.y || stage.scaleX() !== vp.zoom;
+    if (habiaPinch || desfasado) confirmarViewport(stage);
   };
+  // Konva NO reenvía `touchcancel` a los manejadores del Stage (su
+  // `_pointercancel` solo avisa a la figura capturada, con un pointerup), así
+  // que un `onTouchCancel` en el Stage no llega nunca. Android lo dispara
+  // cuando el sistema se queda el gesto (palma, tres dedos…): el pinch quedaba
+  // a medias, sin confirmar el viewport y con el Stage sin poder arrastrarse.
+  // Lo escuchamos en el DOM (efecto al principio del componente).
+  alCancelarToqueRef.current = () => { if (rubberRef.current) endMarquee(); else endTouchGesture(); };
 
   // ── Rubber band: Shift+arrastre sobre zona vacía selecciona en área ────────
   const boardPointFromPointer = () => {
@@ -581,7 +711,7 @@ export const BoardCanvas = memo(function BoardCanvas({
   };
 
   return (
-    <div ref={shellRef} className={`canvas-shell ${!readonly && !presentation ? "has-editor-chrome" : ""} ${presentation ? "is-presentation" : ""} ${globalInkMode ? "ink-mode" : ""} ${globalInkMode && inkTool === "select" ? "ink-select-mode" : ""} ${marqueeMode ? "marquee-mode" : ""}`}>
+    <div ref={shellRef} className={`canvas-shell ${!readonly && !presentation ? "has-editor-chrome" : ""} ${!readonly && !presentation && selectedId ? "has-inspector" : ""} ${presentation ? "is-presentation" : ""} ${globalInkMode ? "ink-mode" : ""} ${globalInkMode && inkTool === "select" ? "ink-select-mode" : ""} ${marqueeMode ? "marquee-mode" : ""}`}>
       {/* Stage sin setIsDragging en onMouseDown: evita el re-render que causaba
           snap-back. Los overlays se controlan de forma imperativa (ref DOM). */}
       <Stage ref={stageRef} width={stageSize.width} height={stageSize.height}
@@ -591,7 +721,6 @@ export const BoardCanvas = memo(function BoardCanvas({
         onTouchStart={onStageTouchStart}
         onTouchMove={(e) => { if (rubberRef.current) updateMarquee(); else onTouchMove(e); }}
         onTouchEnd={() => { if (rubberRef.current) endMarquee(); else endTouchGesture(); }}
-        onTouchCancel={() => { if (rubberRef.current) endMarquee(); else endTouchGesture(); }}
         onMouseDown={onStageMouseDown}
         onMouseMove={updateMarquee}
         onMouseUp={endMarquee}
@@ -622,13 +751,30 @@ export const BoardCanvas = memo(function BoardCanvas({
       >
         <Layer>
           <Rect x={-5000} y={-5000} width={10000} height={10000} fill="rgba(250,248,244,0.01)" listening={false} />
-          {sortedElements.map((el) => (
+          {elementosEstaticos.map((el) => (
             <ElementNode key={el.id} element={el} readonly={readonly} liveControls={liveControls}
               onLongPress={stableLongPress} guestMode={guestMode}
               onLiveFrameChange={stableSyncOverlayFrame}
               onSnapDrag={stableSnapDrag}
               anchoredInk={anchoredInkByElement.get(el.id) ?? EMPTY_INK} />
           ))}
+        </Layer>
+
+        {/* Capa viva: solo lo que se repinta solo */}
+        {elementosVivos.length > 0 && (
+          <Layer>
+            {elementosVivos.map((el) => (
+              <ElementNode key={el.id} element={el} readonly={readonly} liveControls={liveControls}
+                onLongPress={stableLongPress} guestMode={guestMode}
+                onLiveFrameChange={stableSyncOverlayFrame}
+                onSnapDrag={stableSnapDrag}
+                anchoredInk={anchoredInkByElement.get(el.id) ?? EMPTY_INK} />
+            ))}
+          </Layer>
+        )}
+
+        {/* Selección, guías e imantado, por encima de las dos capas de widgets */}
+        <Layer>
           {/* Guías de imantado durante drag */}
           {snapGuides.map((guide, index) => (
             <Rect key={`${guide.orientation}-${index}`} listening={false}
@@ -636,20 +782,20 @@ export const BoardCanvas = memo(function BoardCanvas({
               y={guide.orientation === "h" ? guide.position - 0.5 : -5000}
               width={guide.orientation === "v" ? 1 : 10000}
               height={guide.orientation === "h" ? 1 : 10000}
-              fill="#c45d3e" opacity={0.85} />
+              fill={TOKENS.acento} opacity={0.85} />
           ))}
           {/* Rubber band de selección */}
           {rubberRect && (
             <Rect listening={false} x={rubberRect.x} y={rubberRect.y}
               width={rubberRect.width} height={rubberRect.height}
-              fill="rgba(196,93,62,0.08)" stroke="#c45d3e" strokeWidth={1} dash={[6, 4]} />
+              fill="rgba(196,93,62,0.08)" stroke={TOKENS.acento} strokeWidth={1} dash={[6, 4]} />
           )}
           {!readonly && (
             <Transformer ref={trRef} keepRatio={false} rotateEnabled
               rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
               anchorSize={14} anchorCornerRadius={4}
-              anchorStroke="#c45d3e" anchorFill="#ffffff" anchorStrokeWidth={2}
-              borderStroke="#c45d3e" borderDash={[6, 4]} borderStrokeWidth={2}
+              anchorStroke={TOKENS.acento} anchorFill={TOKENS.blanco} anchorStrokeWidth={2}
+              borderStroke={TOKENS.acento} borderDash={[6, 4]} borderStrokeWidth={2}
               onTransform={(e) => {
                 const node = e.target;
                 const id = node.id();
@@ -658,8 +804,8 @@ export const BoardCanvas = memo(function BoardCanvas({
                 syncOverlayFrame(el, {
                   x: node.x(),
                   y: node.y(),
-                  width: Math.max(40, Math.round(el.width * node.scaleX())),
-                  height: Math.max(40, Math.round(el.height * node.scaleY())),
+                  width: Math.max(ladoMinimoDe(el), Math.round(el.width * node.scaleX())),
+                  height: Math.max(ladoMinimoDe(el), Math.round(el.height * node.scaleY())),
                   rotation: node.rotation()
                 });
               }}
@@ -672,8 +818,8 @@ export const BoardCanvas = memo(function BoardCanvas({
                 if (!el) return;
                 updateElement(id, {
                   x: node.x(), y: node.y(),
-                  width: Math.max(40, Math.round(el.width * sx)),
-                  height: Math.max(40, Math.round(el.height * sy)),
+                  width: Math.max(ladoMinimoDe(el), Math.round(el.width * sx)),
+                  height: Math.max(ladoMinimoDe(el), Math.round(el.height * sy)),
                   rotation: node.rotation()
                 });
               }}
@@ -715,8 +861,12 @@ export const BoardCanvas = memo(function BoardCanvas({
             aria-label={`Eliminar ${seleccionado.type}`}
             title="Eliminar (Supr)"
             style={{
-              left: `${board.viewport.x + (seleccionado.x + seleccionado.width) * z - 14}px`,
-              top: `${board.viewport.y + seleccionado.y * z - 14}px`
+              // Por FUERA de la esquina, no centrado en ella: con su zona táctil
+              // (44 px) se metía 22 px dentro del widget y tapaba el control
+              // que hubiera en esa esquina («Hacer grupos»): un toque en el
+              // borde de ese botón borraba el widget.
+              left: `${board.viewport.x + (seleccionado.x + seleccionado.width) * z + 8}px`,
+              top: `${board.viewport.y + seleccionado.y * z - 36}px`
             }}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
@@ -727,6 +877,22 @@ export const BoardCanvas = memo(function BoardCanvas({
             <X size={16} aria-hidden="true" />
           </button>
         );
+      })()}
+
+      {/* Barra de acciones del widget seleccionado: presets, nombres, dados,
+          lista de clase, «Grande»… Fuera de los overlays, como el botón de
+          borrar, para que ningún iframe la tape. */}
+      {!readonly && !presentation && selectedIds.length === 1 && (() => {
+        const seleccionado = sortedElements.find((e) => e.id === selectedId);
+        if (!seleccionado || seleccionado.locked) return null;
+        return <AccionesWidget board={board} element={seleccionado} />;
+      })()}
+
+      {/* Nota o texto en edición sobre el propio lienzo */}
+      {!readonly && !presentation && editandoTextoId && (() => {
+        const enEdicion = sortedElements.find((e) => e.id === editandoTextoId);
+        if (!enEdicion || (enEdicion.type !== "note" && enEdicion.type !== "text")) return null;
+        return <EditorTexto key={enEdicion.id} board={board} element={enEdicion} />;
       })()}
 
       {/* Overlays controlados imperativamente durante drag para evitar re-renders */}
@@ -747,19 +913,20 @@ export const BoardCanvas = memo(function BoardCanvas({
                   <span className="embed-launcher-title">{el.data.title}</span>
                   <span className="embed-launcher-host">{hostOf(el.data.url)}</span>
                   <button type="button" className="embed-launcher-btn" onClick={() => openInNewTab(el.data.url)}>
-                    Abrir en pestaña nueva ↗
+                    Abrir en pestaña nueva <ExternalLink size={16} aria-hidden="true" />
                   </button>
                   <span className="embed-launcher-note">Este sitio no permite verse dentro del tablero</span>
                 </div>
               ) : (
                 <>
-                  <iframe data-board-element-id={el.id} title={el.data.title} src={el.data.url}
+                  <iframe data-board-element-id={el.id} title={el.data.title} src={urlParaVer(el.data.url)}
                     allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                     style={overlayFrameStyle(el)} />
+                  {esReproductorSoundcloud(el.data.url) && <MandoSoundcloud style={mandoStyle(el)} />}
                   {/* Botón de reserva: por si el frame sale en blanco (X-Frame-Options) */}
                   <button type="button" className="embed-open-reserve" title="Abrir en pestaña nueva"
-                    aria-label="Abrir en pestaña nueva" onClick={() => openInNewTab(el.data.url)}>↗</button>
+                    aria-label="Abrir en pestaña nueva" onClick={() => openInNewTab(el.data.url)}><ExternalLink size={16} aria-hidden="true" /></button>
                 </>
               )}
             </div>
@@ -772,7 +939,7 @@ export const BoardCanvas = memo(function BoardCanvas({
               <div className="embed-move-handle embed-move-handle-left" aria-hidden="true" />
               <div className="embed-move-handle embed-move-handle-right" aria-hidden="true" />
               <div className="embed-move-handle embed-move-handle-bottom" aria-hidden="true" />
-              <div style={overlayFrameStyle(el)}>
+              <div className="musica-frame" style={overlayFrameStyle(el)}>
                 <ReproductorMusica
                   modeId={el.data.modeId}
                   titulo={el.data.titulo}

@@ -1,8 +1,9 @@
 // Hub de apps EDUmind: tarjeta express o placeholder para modo embed.
-import { Group, Rect, Text } from "react-konva";
+import { Circle, Group, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
 import { useBoardStore } from "../../lib/store";
 import { getHubApp } from "../../lib/hubApps";
+import { TOKENS } from "../../lib/tokens";
 
 export function HubWidget({
   element,
@@ -36,7 +37,7 @@ export function HubWidget({
       <>
         <Rect width={width} height={height} fill={app.bgColor} cornerRadius={10} stroke={app.color} strokeWidth={1.5} />
         <Rect width={width} height={4} fill={app.color} cornerRadius={10} />
-        <Text text={`${app.emoji}  ${app.name}`} x={pad} y={Math.max(12, height * 0.1)}
+        <Text text={app.name} x={pad} y={Math.max(12, height * 0.1)}
           width={width - pad * 2} fill={app.color} fontSize={fz} fontStyle="bold" />
         <Text text="Cargando app…" x={pad} y={Math.max(12, height * 0.1) + fz + 8}
           width={width - pad * 2} fill="#5c5853" fontSize={Math.max(10, fz * 0.7)} opacity={0.7} />
@@ -45,8 +46,8 @@ export function HubWidget({
             onClick={(e) => { e.cancelBubble = true; window.open(targetUrl, "_blank", "noopener"); }}
             onTap={(e) => { e.cancelBubble = true; window.open(targetUrl, "_blank", "noopener"); }}>
             <Rect width={btnW} height={btnH} fill={app.color} cornerRadius={6} />
-            <Text text="Si no carga, abrir →" y={(btnH - btnFz) / 2}
-              width={btnW} align="center" fill="#fff" fontSize={btnFz} />
+            <Text text="Si no carga, abrir fuera" y={(btnH - btnFz) / 2}
+              width={btnW} align="center" fill={TOKENS.blanco} fontSize={btnFz} />
           </Group>
         )}
       </>
@@ -67,9 +68,11 @@ export function HubWidget({
       <Rect width={width} height={height} fill={app.bgColor} cornerRadius={10} />
       <Rect width={width} height={4} fill={app.color} cornerRadius={10} />
 
-      {/* Emoji grande */}
-      <Text text={app.emoji} x={0} y={Math.max(10, height * 0.1)} width={width}
-        align="center" fontSize={emojiFz} />
+      {/* Inicial de la app en un círculo: Konva no dibuja iconos Lucide y un
+          emoji salía como una caja en la PDI con Linux o Chrome viejo. */}
+      <Circle x={width / 2} y={Math.max(10, height * 0.1) + emojiFz / 2} radius={emojiFz / 2} fill={app.color} />
+      <Text text={app.name.charAt(0).toUpperCase()} x={0} y={Math.max(10, height * 0.1) + emojiFz * 0.17} width={width}
+        align="center" fill={TOKENS.blanco} fontSize={emojiFz * 0.62} fontStyle="bold" />
 
       {/* Nombre */}
       <Text text={app.name} x={pad} y={Math.max(10, height * 0.1) + emojiFz + 6}
@@ -88,8 +91,8 @@ export function HubWidget({
             onClick={(e) => { e.cancelBubble = true; window.open(targetUrl, "_blank", "noopener"); }}
             onTap={(e) => { e.cancelBubble = true; window.open(targetUrl, "_blank", "noopener"); }}>
             <Rect width={btnW} height={btnH} fill={app.color} cornerRadius={6} />
-            <Text text="Abrir →" y={(btnH - btnFz) / 2} width={btnW}
-              align="center" fill="#fff" fontSize={btnFz} />
+            <Text text="Abrir" y={(btnH - btnFz) / 2} width={btnW}
+              align="center" fill={TOKENS.blanco} fontSize={btnFz} />
           </Group>
 
           {/* Botón: Embeber en el board */}
@@ -110,8 +113,8 @@ export function HubWidget({
                 height: Math.max(element.height, element.data.appId === "pasos" ? 760 : 560)
               });
             }}>
-            <Rect width={btnW} height={btnH} fill="#fff" stroke={app.color} strokeWidth={1.5} cornerRadius={6} />
-            <Text text="Embed ↗" y={(btnH - btnFz) / 2} width={btnW}
+            <Rect width={btnW} height={btnH} fill={TOKENS.blanco} stroke={app.color} strokeWidth={1.5} cornerRadius={6} />
+            <Text text="Ver aquí" y={(btnH - btnFz) / 2} width={btnW}
               align="center" fill={app.color} fontSize={btnFz} />
           </Group>
         </>

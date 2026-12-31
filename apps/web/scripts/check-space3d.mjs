@@ -50,6 +50,7 @@ try {
     countByKind,
     exchangeUp,
     piecesValue,
+    removePiece,
     satisfiesEuler,
     snapToGrid,
     splitDown,
@@ -101,6 +102,14 @@ try {
     assert(Math.abs(piece.x) <= FLOOR_HALF_EXTENT && Math.abs(piece.z) <= FLOOR_HALF_EXTENT,
       "Ordenar dejó piezas fuera del suelo");
   }
+
+  // Quitar una sola pieza: resta justo su valor y no toca las demás
+  const victima = arranged.find((piece) => piece.kind === "rod");
+  const sinUna = removePiece(arranged, victima.id);
+  assert(sinUna.length === arranged.length - 1, "Quitar una pieza debe retirar exactamente una");
+  assert(piecesValue(sinUna) === 42 - 10, "Quitar una decena debe restar 10");
+  assert(!sinUna.some((piece) => piece.id === victima.id), "La pieza quitada no puede seguir en el suelo");
+  assert(removePiece(sinUna, "no-existe") === sinUna, "Quitar un id inexistente debe devolver el mismo array");
 
   // Snap a rejilla
   assert(snapToGrid(1.26) === 1.5 && snapToGrid(-0.24) === -0, "snapToGrid incorrecto");

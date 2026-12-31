@@ -2,12 +2,13 @@
 // Sin dependencias de React/DOM. Las coordenadas de nodo (x, y) representan el
 // CENTRO del nodo, en px locales del widget.
 import type { MindmapEdge, MindmapNode } from "@edumind-board/shared";
+import { TOKENS } from "./tokens";
 
 export type Point = { x: number; y: number };
 
 // Paleta por ramas — colores EDUmind, legibles sobre fondo claro.
 export const MINDMAP_PALETTE = [
-  "#2a7a6d", "#c45d3e", "#1a5fa8", "#8b5cf6", "#e0a72e", "#2f9f72", "#d94b3d", "#0f8f83"
+  TOKENS.acento2, TOKENS.acento, "#1a5fa8", "#8b5cf6", "#e0a72e", "#2f9f72", TOKENS.acentoProfundo, "#0f8f83"
 ];
 
 export function midpoint(a: Point, b: Point): Point {

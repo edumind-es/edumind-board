@@ -30,6 +30,13 @@ import { HubWidget } from "./components/HubWidget";
 import { Mates3DWidget } from "./components/Mates3DWidget";
 import { MindmapWidget } from "./components/MindmapWidget";
 import { DictadoNumericoWidget } from "./components/DictadoNumericoWidget";
+import { GruposWidget } from "./components/GruposWidget";
+import { MarcadorWidget } from "./components/MarcadorWidget";
+import { GestosWidget } from "./components/GestosWidget";
+import { CronometroWidget } from "./components/CronometroWidget";
+import { MetronomoWidget } from "./components/MetronomoWidget";
+import { CalculoWidget } from "./components/CalculoWidget";
+import { TOKENS } from "../lib/tokens";
 
 export type WidgetRenderContext = {
   liveControls: boolean;
@@ -44,7 +51,7 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
         <>
           <Rect width={element.width} height={element.height} fill={element.data.color} cornerRadius={12} />
           <Text text={element.data.text} x={18} y={18} width={element.width - 36} height={element.height - 36}
-            fill="#22302f" fontSize={noteFontSize} lineHeight={1.25} wrap="word" />
+            fill={TOKENS.tinta} fontSize={noteFontSize} lineHeight={1.25} wrap="word" />
         </>
       );
     }
@@ -61,8 +68,8 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
       // El contenido real vive en el overlay HTML; esto es el marco visible en el canvas
       return (
         <>
-          <Rect width={element.width} height={element.height} fill="#fffaf0" stroke="#2a7a6d" cornerRadius={12} />
-          <Text text={element.data.title} x={18} y={18} width={element.width - 36} fill="#22302f" fontSize={22} />
+          <Rect width={element.width} height={element.height} fill={TOKENS.papelWidget} stroke={TOKENS.acento2} cornerRadius={12} />
+          <Text text={element.data.title} x={18} y={18} width={element.width - 36} fill={TOKENS.tinta} fontSize={22} />
           <Text text={element.data.url} x={18} y={58} width={element.width - 36} fill="#5f6f6d" fontSize={15} />
         </>
       );
@@ -71,8 +78,8 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
       // esto es solo el marco que se ve y se arrastra en el canvas.
       return (
         <>
-          <Rect width={element.width} height={element.height} fill="#fffaf0" stroke="#2a7a6d" cornerRadius={12} />
-          <Text text={element.data.titulo} x={18} y={18} width={element.width - 36} fill="#22302f" fontSize={20} />
+          <Rect width={element.width} height={element.height} fill={TOKENS.papelWidget} stroke={TOKENS.acento2} cornerRadius={12} />
+          <Text text={element.data.titulo} x={18} y={18} width={element.width - 36} fill={TOKENS.tinta} fontSize={20} />
         </>
       );
     case "timer":
@@ -81,6 +88,10 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
       return <Semaphore element={element} liveControls={ctx.liveControls} />;
     case "clock":
       return <ClockWidget element={element} />;
+    case "cronometro":
+      return <CronometroWidget element={element} liveControls={ctx.liveControls} />;
+    case "metronomo":
+      return <MetronomoWidget element={element} liveControls={ctx.liveControls} />;
     case "dice":
       return <DiceWidget element={element} liveControls={ctx.liveControls} />;
     case "spinner":
@@ -95,6 +106,8 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
       return <FractionWidget element={element} />;
     case "algorithm":
       return <AlgorithmWidget element={element} />;
+    case "calculo":
+      return <CalculoWidget element={element} liveControls={ctx.liveControls} />;
     case "logic":
       return <LogicWidget element={element} />;
     case "grid":
@@ -125,6 +138,12 @@ export function renderWidget(element: BoardElement, ctx: WidgetRenderContext) {
       return <MindmapWidget element={element} />;
     case "dictadoNum":
       return <DictadoNumericoWidget element={element} liveControls={ctx.liveControls} />;
+    case "grupos":
+      return <GruposWidget element={element} liveControls={ctx.liveControls} />;
+    case "marcador":
+      return <MarcadorWidget element={element} liveControls={ctx.liveControls} />;
+    case "gestos":
+      return <GestosWidget element={element} liveControls={ctx.liveControls} />;
     default:
       return null;
   }

@@ -39,6 +39,47 @@ type HistoryEntry = {
 // Portapapeles interno de elementos (módulo, no estado: no provoca renders)
 let elementClipboard: BoardElement[] = [];
 
+/**
+ * Paneles flotantes del editor. Solo puede haber uno abierto: abrir uno
+ * cierra el anterior. Antes la biblioteca la abría App, los grupos de
+ * widgets los abría Toolbar y ninguno sabía del otro, así que se apilaban en
+ * el mismo sitio y la biblioteca (que además arrancaba abierta) tapaba el
+ * submenú de widgets: a 1366 px el botón «Timer» no se podía pulsar.
+ */
+export type PanelId =
+  | "biblioteca"
+  | "recursos"
+  | "versiones"
+  | "sala"
+  | "perfil"
+  | "actividades"
+  | "musica"
+  | "apps"
+  | "respirar"
+  | "nube"
+  | "archivo"
+  | "web"
+  | `grupo:${string}`;
+
+/** Tamaño en píxeles del lienzo visible; lo mide BoardCanvas. */
+export type VistaPx = { width: number; height: number };
+
+// Coloca un elemento nuevo en el centro de lo que se ve. Antes nacía en una
+// esquina fija del tablero (160,120): con zoom o paneo aparecía fuera de
+// pantalla y el docente creía que el botón no había hecho nada. Un pequeño
+// desplazamiento en cascada evita que varios seguidos queden exactamente
+// encima.
+function centrarEnVista(element: BoardElement, board: BoardDocument, vista: VistaPx): BoardElement {
+  // Tableros de pruebas y antiguos pueden venir sin viewport: origen y zoom 1.
+  const { x = 0, y = 0, zoom = 1 } = board.viewport ?? {};
+  const cascada = 28 * (board.elements.length % 6);
+  return {
+    ...element,
+    x: Math.round((vista.width / 2 - x) / zoom - element.width / 2 + cascada),
+    y: Math.round((vista.height / 2 - y) / zoom - element.height / 2 + cascada)
+  };
+}
+
 type BoardState = {
   board: BoardDocument | null;
   /** Último elemento seleccionado (para Inspector y overlays). */
@@ -61,8 +102,24 @@ type BoardState = {
   inkWidth: number;
   inkPolygonSides: number;
   selectedInkIndex: number | null;
+  panelAbierto: PanelId | null;
+  vistaPx: VistaPx;
+  /** Widget llevado a toda la pantalla (UI efímera, no se guarda). */
+  maximizadoId: string | null;
+  /** Nota o texto que se está editando sobre el propio lienzo. */
+  editandoTextoId: string | null;
 
   setBoard: (board: BoardDocument) => void;
+  setMaximizado: (id: string | null) => void;
+  setEditandoTexto: (id: string | null) => void;
+  /** Lista de clase del tablero (alimenta ruleta y grupos). */
+  setListaClase: (nombres: string[]) => void;
+  setPanelAbierto: (panel: PanelId | null) => void;
+  /** Abre el panel, o lo cierra si ya era el abierto. */
+  togglePanel: (panel: PanelId) => void;
+  /** Cierra el panel solo si sigue siendo el abierto. */
+  cerrarPanel: (panel: PanelId) => void;
+  setVistaPx: (vista: VistaPx) => void;
   setSelectedId: (id: string | null) => void;
   toggleSelectedId: (id: string) => void;
   setSelectedIds: (ids: string[]) => void;
@@ -71,6 +128,8 @@ type BoardState = {
   updateBoard: (patch: Partial<BoardDocument>) => void;
   addElement: (type: BoardElement["type"]) => void;
   addElementObject: (element: BoardElement) => void;
+  /** Como addElementObject, pero centrado en lo que se ve (paneles y presets). */
+  addElementEnVista: (element: BoardElement) => void;
   upsertMusica: (element: BoardElement) => void;
   addInkObject: (object: BoardInkObject) => void;
   setInkObjects: (objects: BoardInkObject[]) => void;
@@ -124,6 +183,52 @@ function pushHistory(
   return { _history: next, _historyIndex: next.length - 1 };
 }
 
+// Proyector y vista de aula pintan un tablero que les llega por la red y no
+// está en este store. Los botones de los widgets escriben con
+// `updateElementData`, que ahí no tenía dónde escribir: se veían, se podían
+// pulsar y no hacían nada (y un temporizador que llegaba a cero se quedaba
+// parpadeando «¡Tiempo!» sin poder apagarse). Esas vistas registran aquí dónde
+// guardar los cambios —en su copia local, que no se publica ni se guarda—.
+type EscrituraInvitada = (id: string, data: Record<string, unknown>) => void;
+let escrituraInvitada: EscrituraInvitada | null = null;
+export function ponerEscrituraInvitada(escritura: EscrituraInvitada | null) {
+  escrituraInvitada = escritura;
+}
+
+/** Aplica un cambio de `data` a un elemento de un tablero suelto. */
+export function conDatosDeElemento<T extends { elements: BoardElement[] }>(
+  board: T, id: string, data: Record<string, unknown>
+): T {
+  return {
+    ...board,
+    elements: board.elements.map((e) => (e.id === id ? ({ ...e, data: { ...e.data, ...data } } as BoardElement) : e))
+  };
+}
+
+// Widgets cuyo `data` es estado de la sesión de aula (puntos, tiempo que
+// queda, a quién le tocó…), no «diseño» del tablero.
+const TIPOS_CON_ESTADO_VIVO = new Set<BoardElement["type"]>([
+  "timer", "cronometro", "marcador", "spinner", "dice", "grupos", "gestos",
+  "semaphore", "dictadoNum", "calculo", "noise", "metronomo"
+]);
+
+/**
+ * Deshacer y rehacer restauran el tablero desde una instantánea, y los botones
+ * de los widgets no crean instantánea (`updateElementData`, a propósito). El
+ * resultado era que deshacer CUALQUIER cosa —mover una nota sin querer— se
+ * llevaba por delante el marcador (de 7-3 a 0-0), paraba el temporizador o
+ * deshacía los grupos. Los widgets vivos conservan su estado actual; deshacer
+ * sigue devolviéndolos a su sitio, tamaño y orden.
+ */
+export function conservarEstadoVivo(destino: BoardElement[], actuales: BoardElement[]): BoardElement[] {
+  const ahora = new Map(actuales.map((e) => [e.id, e]));
+  return destino.map((e) => {
+    const actual = ahora.get(e.id);
+    if (!actual || actual.type !== e.type || !TIPOS_CON_ESTADO_VIVO.has(e.type)) return e;
+    return { ...e, data: actual.data } as BoardElement;
+  });
+}
+
 function cloneElementWithOffset(element: BoardElement, offset: number, zIndex: number): BoardElement {
   return { ...element, id: newId(), x: element.x + offset, y: element.y + offset, zIndex } as BoardElement;
 }
@@ -144,6 +249,25 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   inkWidth: 4,
   inkPolygonSides: 5,
   selectedInkIndex: null,
+  panelAbierto: null,
+  vistaPx: { width: 1280, height: 720 },
+  maximizadoId: null,
+  editandoTextoId: null,
+
+  setMaximizado: (maximizadoId) => set({ maximizadoId }),
+  setEditandoTexto: (editandoTextoId) => set({ editandoTextoId }),
+  setListaClase: (nombres) =>
+    set((state) => {
+      if (!state.board) return state;
+      const listaClase = nombres.map((n) => n.trim()).filter(Boolean).slice(0, 60);
+      return { board: touch({ ...state.board, listaClase }), saveState: "dirty" };
+    }),
+
+  setPanelAbierto: (panelAbierto) => set({ panelAbierto }),
+  togglePanel: (panel) => set((s) => ({ panelAbierto: s.panelAbierto === panel ? null : panel })),
+  cerrarPanel: (panel) => set((s) => (s.panelAbierto === panel ? { panelAbierto: null } : s)),
+  setVistaPx: (vistaPx) =>
+    set((s) => (s.vistaPx.width === vistaPx.width && s.vistaPx.height === vistaPx.height ? s : { vistaPx })),
 
   // Al cargar un board nuevo se resetea el historial y el modo lienzo
   setBoard: (board) =>
@@ -155,7 +279,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       saveState: "local",
       _history: [{ elements: [...board.elements], ink: [...(board.ink ?? [])] }],
       _historyIndex: 0,
-      globalInkMode: false
+      globalInkMode: false,
+      maximizadoId: null,
+      editandoTextoId: null
     }),
 
   setSelectedId: (selectedId) =>
@@ -184,7 +310,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   addElement: (type) =>
     set((state) => {
       if (!state.board) return state;
-      const element = createElement(type);
+      const element = centrarEnVista(createElement(type), state.board, state.vistaPx);
       const elements = [...state.board.elements, element];
       return {
         ...pushHistory(state._history, state._historyIndex, elements, state.board.ink ?? []),
@@ -207,6 +333,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         saveState: "dirty"
       };
     }),
+
+  addElementEnVista: (element) => {
+    const { board, vistaPx, addElementObject } = get();
+    if (!board) return;
+    addElementObject(centrarEnVista(element, board, vistaPx));
+  },
 
   // La musica no se acumula: cada vez que se elige un modo se REEMPLAZA el
   // reproductor que ya hubiera, conservando donde estaba y su tamano. Antes
@@ -234,7 +366,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
                 } as BoardElement)
               : e
           )
-        : [...state.board.elements, element];
+        : [...state.board.elements, centrarEnVista(element, state.board, state.vistaPx)];
 
       const vivo = anterior ? anterior.id : element.id;
       return {
@@ -364,7 +496,11 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   // updateElementData NO hace push (evitar flood por tipeo continuo)
   updateElementData: (id, data) =>
     set((state) => {
-      if (!state.board) return state;
+      if (!state.board) {
+        // Proyector y vista de aula: el tablero no está en el store.
+        escrituraInvitada?.(id, data);
+        return state;
+      }
       return {
         board: touch({
           ...state.board,
@@ -529,7 +665,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       const entry = state._history[newIndex];
       if (!entry) return state;
       return {
-        board: touch({ ...state.board, elements: entry.elements, ink: entry.ink }),
+        board: touch({ ...state.board, elements: conservarEstadoVivo(entry.elements, state.board.elements), ink: entry.ink }),
         _historyIndex: newIndex,
         selectedId: null,
         selectedIds: [],
@@ -545,7 +681,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       const entry = state._history[newIndex];
       if (!entry) return state;
       return {
-        board: touch({ ...state.board, elements: entry.elements, ink: entry.ink }),
+        board: touch({ ...state.board, elements: conservarEstadoVivo(entry.elements, state.board.elements), ink: entry.ink }),
         _historyIndex: newIndex,
         selectedId: null,
         selectedIds: [],

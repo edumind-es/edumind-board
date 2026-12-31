@@ -268,6 +268,40 @@ describe("boards", () => {
     expect(conflicto.json().board.title).toBe("Versión servidor");
   });
 
+  // La API valida con el mismo esquema que la web. Una flecha casi horizontal
+  // mide 24 px de alto: con el mínimo general de 40 la web la guardaba en
+  // local y aquí se rechazaba, así que ese tablero tampoco sincronizaba.
+  it("PUT acepta una flecha casi horizontal y sigue rechazando tamaños absurdos", async () => {
+    const conFlecha = (alto: number) => {
+      const boardId = randomUUID();
+      return {
+        boardId,
+        board: {
+          ...validBoard(boardId, "Con flecha"),
+          elements: [
+            {
+              id: randomUUID(), type: "connector",
+              x: 246, y: 138, width: 168, height: alto,
+              rotation: 0, zIndex: 1, opacity: 1, locked: false,
+              data: { desde: { x: 0, y: 0.5 }, hasta: { x: 1, y: 0.5 } }
+            }
+          ]
+        }
+      };
+    };
+    const guardar = ({ boardId, board }: ReturnType<typeof conFlecha>) =>
+      app.inject({
+        method: "PUT",
+        url: `/api/boards/${boardId}`,
+        headers: { cookie: cookieFor(owner) },
+        payload: { board }
+      });
+
+    expect((await guardar(conFlecha(24))).statusCode).toBe(200);
+    expect((await guardar(conFlecha(0))).statusCode).toBe(400);
+    expect((await guardar(conFlecha(-24))).statusCode).toBe(400);
+  });
+
   it("PUT rechaza id de body distinto al de la ruta", async () => {
     const res = await app.inject({
       method: "PUT",

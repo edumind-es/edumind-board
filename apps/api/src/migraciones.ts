@@ -141,6 +141,36 @@ export const MIGRACIONES: readonly Migracion[] = [
         sql: `
   DROP INDEX IF EXISTS idx_uploads_owner;
   DROP TABLE IF EXISTS uploads;`
+    },
+    {
+        version: 3,
+        nombre: "sesiones-oidc",
+        // El id_token de Authentik deja de viajar dentro de la cookie de
+        // sesion. Iba ahi por una sola razon: el `id_token_hint` del logout.
+        //
+        // El coste era desproporcionado: un JWT firmado, mas la envoltura
+        // base64url de la cookie, hacia que la cabecera de respuesta del
+        // callback pasara de los 4 KB por defecto de `proxy_buffer_size` y
+        // nginx contestara 502 con la sesion ya creada. El SSO quedaba roto
+        // sin que ni Authentik ni la API dieran error alguno.
+        //
+        // Y crecia solo: cuantos mas grupos tuviera el docente en Authentik,
+        // mas claims en el id_token. Subir el buffer de nginx quita el 502 de
+        // hoy pero no el techo; la cookie solo lleva ya un identificador
+        // opaco de 43 caracteres y el token vive aqui.
+        //
+        // La fila caduca a la vez que la sesion (8 dias) y se borra en el
+        // logout. `expires_at` es ISO-8601 UTC, comparable como texto.
+        sql: `
+  CREATE TABLE IF NOT EXISTS oidc_sessions (
+    sid TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    id_token TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_oidc_sessions_expires ON oidc_sessions(expires_at);`
     }
 ];
 

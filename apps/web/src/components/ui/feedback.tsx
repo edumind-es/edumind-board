@@ -1,9 +1,12 @@
-// Sistema propio de avisos: toasts no bloqueantes y diálogo de confirmación.
-// Sustituye a alert()/confirm() nativos. Uso:
+// Sistema propio de avisos: toasts no bloqueantes, diálogo de confirmación y
+// diálogo de texto. Sustituye a alert()/confirm()/prompt() nativos. Uso:
 //   toast("Guardado", "success")
 //   if (await confirmDialog({ message: "¿Borrar?" })) { ... }
+//   const url = await promptDialog({ message: "Pega la URL" }); // null si cancela
+// El prompt() nativo en una PDI táctil era una caja minúscula del navegador,
+// sin el teclado en pantalla bien colocado y fuera del estilo de la app.
 // <FeedbackHost/> debe montarse una vez en la raíz de cada vista.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
 
@@ -37,9 +40,22 @@ type ConfirmRequest = {
   resolve: (accepted: boolean) => void;
 };
 
+type PromptRequest = {
+  title?: string;
+  message: string;
+  defaultValue?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  resolve: (value: string | null) => void;
+};
+
 type FeedbackState = {
   toasts: Toast[];
   confirmRequest: ConfirmRequest | null;
+  promptRequest: PromptRequest | null;
+  openPrompt: (request: PromptRequest) => void;
+  settlePrompt: (value: string | null) => void;
   pushToast: (message: string, kind: ToastKind, options?: ToastOptions) => void;
   dismissToast: (id: number) => void;
   openConfirm: (request: ConfirmRequest) => void;
@@ -69,6 +85,15 @@ const useFeedbackStore = create<FeedbackState>((set, get) => ({
   settleConfirm: (accepted) => {
     get().confirmRequest?.resolve(accepted);
     set({ confirmRequest: null });
+  },
+  promptRequest: null,
+  openPrompt: (request) => {
+    get().promptRequest?.resolve(null);
+    set({ promptRequest: request });
+  },
+  settlePrompt: (value) => {
+    get().promptRequest?.resolve(value);
+    set({ promptRequest: null });
   }
 }));
 
@@ -86,6 +111,43 @@ export function confirmDialog(options: {
   return new Promise((resolve) => {
     useFeedbackStore.getState().openConfirm({ ...options, resolve });
   });
+}
+
+export function promptDialog(options: {
+  title?: string;
+  message: string;
+  defaultValue?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+}): Promise<string | null> {
+  return new Promise((resolve) => {
+    useFeedbackStore.getState().openPrompt({ ...options, resolve });
+  });
+}
+
+function PromptDialog({ request, onSettle }: { request: PromptRequest; onSettle: (value: string | null) => void }) {
+  const [value, setValue] = useState(request.defaultValue ?? "");
+  const enviar = () => onSettle(value.trim() === "" ? null : value.trim());
+  return (
+    <div className="confirm-backdrop" role="presentation" onClick={() => onSettle(null)}>
+      <form className="confirm-dialog" role="dialog" aria-modal="true"
+        aria-label={request.title ?? request.message}
+        onClick={(event) => event.stopPropagation()}
+        onSubmit={(event) => { event.preventDefault(); enviar(); }}>
+        <h2>{request.title ?? "Escribe"}</h2>
+        <p>{request.message}</p>
+        <input className="prompt-input" type="text" value={value} autoFocus
+          placeholder={request.placeholder} inputMode="url" autoComplete="off"
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onSettle(null); } }} />
+        <div className="confirm-actions">
+          <button type="button" onClick={() => onSettle(null)}>{request.cancelLabel ?? "Cancelar"}</button>
+          <button type="submit" className="primary">{request.confirmLabel ?? "Aceptar"}</button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 const TOAST_ICONS: Record<ToastKind, typeof Info> = {
@@ -124,6 +186,8 @@ export function FeedbackHost() {
   const toasts = useFeedbackStore((s) => s.toasts);
   const confirmRequest = useFeedbackStore((s) => s.confirmRequest);
   const settleConfirm = useFeedbackStore((s) => s.settleConfirm);
+  const promptRequest = useFeedbackStore((s) => s.promptRequest);
+  const settlePrompt = useFeedbackStore((s) => s.settlePrompt);
 
   // Escape cancela el diálogo de confirmación
   useEffect(() => {
@@ -143,6 +207,7 @@ export function FeedbackHost() {
           {toasts.map((item) => <ToastItem key={item.id} item={item} />)}
         </div>
       )}
+      {promptRequest && <PromptDialog key={promptRequest.message} request={promptRequest} onSettle={settlePrompt} />}
       {confirmRequest && (
         <div className="confirm-backdrop" role="presentation" onClick={() => settleConfirm(false)}>
           <div className="confirm-dialog" role="alertdialog" aria-modal="true"

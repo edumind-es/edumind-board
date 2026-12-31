@@ -147,15 +147,7 @@ button.danger {
 .theme-eink .board-library,
 .theme-eink .board-row,
 .theme-eink .share-toast,
-.theme-eink .element-toolbar {
-  border-radius: 2px;
-}
 
-/* Barra flotante de elementos adaptada al tema e-ink */
-.theme-eink .element-toolbar {
-  background: #252422;
-  box-shadow: 1px 2px 6px rgba(37, 36, 34, 0.18);
-}
 
 /* Notas adhesivas con fondo papel en e-ink */
 .theme-eink .board-row {
@@ -206,8 +198,7 @@ button.danger {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--panel);
   box-shadow: 0 10px 30px rgba(34, 48, 47, 0.08);
 }
 
@@ -302,8 +293,7 @@ button.danger {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--panel);
   /* Scroll vertical cuando el contenido supera la pantalla */
   max-height: calc(100vh - 120px);
   overflow-y: auto;
@@ -328,9 +318,8 @@ button.danger {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  background: var(--panel);
   box-shadow: 0 18px 46px rgba(34, 48, 47, 0.14);
-  backdrop-filter: blur(12px);
 }
 
 .tool-palette section {
@@ -379,12 +368,15 @@ button.danger {
   min-height: 62px;
   padding: 8px 4px;
   gap: 4px;
+  border-color: var(--line); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent-2) 26%, var(--line));
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel-strong) 84%, var(--accent-2) 6%);
 }
 
 .profile-menu-grid button.profile-menu-active {
   border-color: var(--accent-2);
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel-strong) 64%, var(--accent-2) 20%);
 }
 
@@ -422,9 +414,8 @@ button.danger {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  background: var(--panel);
   box-shadow: 0 18px 46px rgba(34, 48, 47, 0.14);
-  backdrop-filter: blur(12px);
 }
 
 .library-license {
@@ -522,7 +513,9 @@ button.danger {
   display: grid;
   grid-template-rows: 24px minmax(0, 1fr);
   gap: 4px;
+  border-color: var(--line); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent-2) 34%, var(--line));
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel-strong) 78%, var(--accent-2) 8%);
 }
 
@@ -581,6 +574,7 @@ button.danger {
 
 .template-card:hover {
   border-color: var(--accent-2);
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent-2) 5%, var(--panel-strong));
 }
 
@@ -615,8 +609,10 @@ button.danger {
   display: grid;
   gap: 3px;
   padding: 10px 12px;
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--accent-2) 28%, var(--line));
   border-radius: 8px;
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent-2) 7%, var(--panel-strong));
 }
 
@@ -633,6 +629,7 @@ button.danger {
 }
 
 .activity-card {
+  border-color: var(--line); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent-2) 24%, var(--line));
 }
 
@@ -732,33 +729,8 @@ button.danger {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 98%, transparent);
+  background: var(--panel);
   box-shadow: 0 18px 46px rgba(34, 48, 47, 0.14);
-  backdrop-filter: blur(12px);
-}
-
-.resource-picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.resource-picker-header div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.resource-picker-header strong {
-  color: var(--ink);
-  font-size: 15px;
-}
-
-.resource-picker-header span {
-  color: var(--muted);
-  font-size: 12px;
 }
 
 .resource-search {
@@ -887,15 +859,14 @@ button.danger {
 
 .toolbar button {
   flex-direction: column;
-  min-height: 54px;
+  min-height: 56px;
   padding: 6px 4px;
   width: 100%;
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.toolbar > button span,
-.toolbar-group-label + button span {
-  font-size: 10px;
+.toolbar > button span {
+  font-size: 12px;
   line-height: 1.1;
   text-align: center;
 }
@@ -918,8 +889,7 @@ button.danger {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--panel);
 }
 
 .inspector h2 {
@@ -1119,46 +1089,6 @@ button.danger {
 }
 
 /* Barra flotante de acciones sobre el elemento seleccionado */
-.element-toolbar {
-  position: fixed;
-  z-index: 25;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 5px 6px;
-  background: #22302f;
-  border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.28), 0 1px 4px rgba(0,0,0,0.18);
-  pointer-events: auto;
-  user-select: none;
-}
-
-.element-toolbar button.icon-only {
-  width: 34px;
-  height: 34px;
-  min-height: 34px;
-  padding: 0;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: #fffaf0;
-  cursor: pointer;
-}
-
-.element-toolbar button.icon-only:hover {
-  background: rgba(255,255,255,0.12);
-  border-color: transparent;
-}
-
-.element-toolbar button.danger-icon {
-  color: #f7a49a;
-}
-
-.element-toolbar button.danger-icon:hover {
-  background: #d94b3d;
-  color: #fff;
-}
 
 .toolbar-sep {
   width: 1px;
@@ -1177,12 +1107,18 @@ button.danger {
 
 .canvas-shell.has-editor-chrome {
   top: 96px;
-  right: 328px;
+  right: 14px;
   bottom: 14px;
   left: 124px;
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel) 30%, transparent);
+}
+
+/* El inspector solo se monta con un elemento seleccionado; entonces el
+   lienzo le deja sitio (ResizeObserver recalcula el Stage). */
+.canvas-shell.has-editor-chrome.has-inspector {
+  right: 328px;
 }
 
 .canvas-shell.is-presentation {
@@ -1271,6 +1207,7 @@ button.danger {
   border-radius: 7px;
   font-size: 15px;
   line-height: 1;
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel-strong) 90%, transparent);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -1297,6 +1234,7 @@ button.danger {
   display: none;
   position: absolute;
   pointer-events: none;
+  background: repeating-linear-gradient(45deg, var(--accent-2) 0 6px, var(--panel-strong) 6px 12px); /* respaldo Chrome < 111 */
   background:
     repeating-linear-gradient(
       45deg,
@@ -1447,22 +1385,7 @@ button.danger {
 }
 
 /* ── Toolbar: grupos y separadores ──────────────────── */
-.toolbar-group-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 4px 4px 2px;
-  margin-top: 4px;
-}
 
-.toolbar-divider-h {
-  width: 100%;
-  height: 1px;
-  background: var(--line);
-  margin: 4px 0;
-}
 
 /* ── Inspector: checkbox label ───────────────────────── */
 .inspector-checkbox {
@@ -1490,7 +1413,7 @@ button.danger {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1px solid #2a7a6d;
+  border: 1px solid var(--accent-2);
   border-radius: 8px;
   background: #d4edda;
   font-size: 13px;
@@ -1507,8 +1430,8 @@ button.danger {
   width: 24px;
   padding: 0;
   border-radius: 4px;
-  border-color: #2a7a6d;
-  color: #2a7a6d;
+  border-color: var(--accent-2);
+  color: var(--accent-2);
   font-size: 12px;
 }
 
@@ -1518,8 +1441,10 @@ button.danger {
   justify-content: space-between;
   gap: 8px;
   padding: 9px 10px;
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
   border-radius: 8px;
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 7%, var(--panel-strong));
 }
 
@@ -1543,6 +1468,7 @@ button.danger {
 .base10-exchanges button {
   min-height: 34px;
   padding: 6px 10px;
+  border-color: var(--line); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent-2) 35%, var(--line));
   color: var(--accent-2);
   font-size: 12px;
@@ -1554,9 +1480,6 @@ button.danger {
   cursor: not-allowed;
 }
 
-.activity-tool-palette {
-  width: min(340px, calc(100vw - 150px));
-}
 
 .activity-tool-list {
   display: grid;
@@ -1569,6 +1492,7 @@ button.danger {
   width: 100%;
   min-height: 56px;
   padding: 10px 12px;
+  border-color: var(--line); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent-2) 26%, var(--line));
   background: var(--panel-strong);
   text-align: left;
@@ -1593,27 +1517,13 @@ button.danger {
   display: grid;
   gap: 10px;
   padding: 12px;
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--accent-2) 32%, var(--line));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  background: var(--panel);
   box-shadow: 0 18px 46px rgba(34, 48, 47, 0.14);
-  backdrop-filter: blur(12px);
 }
 
-.activity-guide-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 30px;
-  gap: 8px;
-  align-items: start;
-}
-
-.activity-guide-header span {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.activity-guide-header strong,
 .activity-guide-body h2 {
   margin: 0;
   color: var(--ink);
@@ -1621,7 +1531,6 @@ button.danger {
   line-height: 1.2;
 }
 
-.activity-guide-header small,
 .activity-guide-body small {
   color: var(--muted);
   font-size: 11px;
@@ -1670,6 +1579,7 @@ button.danger {
 .activity-guide-meta span {
   padding: 3px 8px;
   border-radius: 999px;
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent-2) 9%, transparent);
   color: var(--accent-2);
   font-size: 11px;
@@ -1719,13 +1629,14 @@ button.danger {
   padding: 5px 9px;
   border: 1px solid var(--line);
   border-radius: 20px;
+  background: var(--panel); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   font-size: 12px;
   white-space: nowrap;
   color: var(--muted);
 }
-.cloud-sync-synced { color: var(--lm-emocional-deep); border-color: color-mix(in srgb, var(--lm-emocional) 45%, var(--line)); }
-.cloud-sync-conflict { color: var(--lm-social-deep); border-color: color-mix(in srgb, var(--lm-social) 50%, var(--line)); }
+.cloud-sync-synced { color: var(--lm-emocional-deep); border-color: var(--lm-emocional); border-color: color-mix(in srgb, var(--lm-emocional) 45%, var(--line)); }
+.cloud-sync-conflict { color: var(--lm-social-deep); border-color: var(--lm-social); border-color: color-mix(in srgb, var(--lm-social) 50%, var(--line)); }
 .cloud-sync-offline { color: var(--muted); }
 .cloud-sync-label { font-size: 12px; }
 
@@ -1752,6 +1663,7 @@ button.danger {
 }
 
 .auth-pill-anon:hover {
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
@@ -1772,7 +1684,9 @@ button.danger {
   position: fixed;
   z-index: 28;
   left: 50%;
-  bottom: 14px;
+  /* Encima de la barra de favoritos (70 px a 22 px del borde): con siete
+     favoritos la barra tapaba el botón de cerrar el aviso. */
+  bottom: 104px;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -1842,8 +1756,8 @@ button.danger {
   transform: translateX(-50%);
   padding: 6px 14px;
   border-radius: 20px;
-  background: #22302f;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--panel);
   font-size: 13px;
 }
 
@@ -1858,8 +1772,8 @@ button.danger {
 }
 
 .rec-btn-topbar.rec-btn-active {
-  border-color: #d94b3d;
-  color: #d94b3d;
+  border-color: var(--accent);
+  color: var(--accent);
   animation: recPulse 1.4s ease-in-out infinite;
 }
 
@@ -1876,9 +1790,9 @@ button.danger {
 }
 
 .sala-btn-topbar.sala-btn-active {
-  background: #22302f;
-  border-color: #22302f;
-  color: #fffaf0;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--panel);
   font-weight: 700;
 }
 
@@ -1895,36 +1809,14 @@ button.danger {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: #22302f;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--panel);
   border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0,0,0,0.3);
 }
 
-.sala-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  font-weight: 600;
-  opacity: 0.7;
-}
-
-.sala-panel-header button {
-  background: transparent;
-  border: none;
-  color: #fffaf0;
-  opacity: 0.7;
-  min-height: 28px;
-  width: 28px;
-  padding: 0;
-  border-radius: 6px;
-}
-
-.sala-panel-header button:hover { opacity: 1; background: rgba(255,255,255,0.12); }
-
 .sala-badge {
-  background: #c45d3e;
+  background: var(--accent);
   color: #fff;
   font-size: 11px;
   padding: 1px 6px;
@@ -1946,7 +1838,7 @@ button.danger {
   font-size: 52px;
   font-weight: 900;
   letter-spacing: 0.2em;
-  color: #fffaf0;
+  color: var(--panel);
   line-height: 1;
 }
 
@@ -1963,7 +1855,7 @@ button.danger {
 .sala-copy-btn {
   background: rgba(255,255,255,0.12);
   border: 1px solid rgba(255,255,255,0.2);
-  color: #fffaf0;
+  color: var(--panel);
   font-size: 12px;
   min-height: 28px;
   padding: 4px 12px;
@@ -1992,7 +1884,7 @@ button.danger {
 .sala-sync-btn {
   background: rgba(255,255,255,0.12);
   border: 1px solid rgba(255,255,255,0.18);
-  color: #fffaf0;
+  color: var(--panel);
   font-size: 11px;
   min-height: 24px;
   padding: 2px 8px;
@@ -2016,7 +1908,7 @@ button.danger {
   font-size: 11px;
   background: transparent;
   border: none;
-  color: #fffaf0;
+  color: var(--panel);
   opacity: 0.5;
   cursor: pointer;
   min-height: auto;
@@ -2078,8 +1970,8 @@ button.danger {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #22302f;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--panel);
   font-size: 20px;
 }
 
@@ -2099,8 +1991,8 @@ button.danger {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  background: #22302f;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--panel);
 }
 
 .aula-waiting p { font-size: 20px; }
@@ -2119,7 +2011,6 @@ button.danger {
   gap: 8px;
   padding: 10px 16px 14px;
   background: rgba(34,48,47,0.95);
-  backdrop-filter: blur(12px);
 }
 
 .aula-label {
@@ -2144,7 +2035,7 @@ button.danger {
   border-radius: 10px;
   border: 2px solid rgba(255,255,255,0.15);
   background: rgba(255,255,255,0.08);
-  color: #fffaf0;
+  color: var(--panel);
   cursor: pointer;
   transition: all 0.15s ease;
   min-width: 60px;
@@ -2175,7 +2066,7 @@ button.danger {
   left: 50%;
   transform: translate(-50%, -50%);
   background: rgba(34,48,47,0.9);
-  color: #fffaf0;
+  color: var(--panel);
   font-size: 40px;
   padding: 20px 32px;
   border-radius: 16px;
@@ -2197,7 +2088,7 @@ button.danger {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #22302f;
+  background: var(--ink);
   padding: 24px;
 }
 
@@ -2208,7 +2099,7 @@ button.danger {
   align-items: center;
   gap: 16px;
   text-align: center;
-  color: #fffaf0;
+  color: var(--panel);
 }
 
 .aula-enter-card h1 { margin: 0; font-size: 24px; }
@@ -2219,7 +2110,7 @@ button.danger {
   background: rgba(255,255,255,0.1);
   border: 1px solid rgba(255,255,255,0.2);
   border-radius: 10px;
-  color: #fffaf0;
+  color: var(--panel);
   font-size: 18px;
   text-align: center;
   padding: 12px;
@@ -2230,8 +2121,8 @@ button.danger {
 .aula-enter-card .aula-aviso { font-size: 13px; opacity: 0.85; }
 
 .aula-enter-card .primary {
-  background: #2a7a6d;
-  border-color: #2a7a6d;
+  background: var(--accent-2);
+  border-color: var(--accent-2);
   color: #fff;
   font-size: 18px;
   min-height: 50px;
@@ -2245,7 +2136,7 @@ button.danger {
   font-weight: 900;
   letter-spacing: 0.15em;
   line-height: 1;
-  color: #fffaf0;
+  color: var(--panel);
 }
 
 /* ── Lienzo global — toolbar flotante ────────────────────────────────────── */
@@ -2265,7 +2156,7 @@ button.danger {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 8px;
-  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: 0 14px 34px rgba(34, 48, 47, 0.18);
@@ -2284,8 +2175,10 @@ button.danger {
   display: grid;
   place-items: center;
   color: var(--accent);
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: 6px;
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
@@ -2305,8 +2198,10 @@ button.danger {
   align-items: center;
   gap: 5px;
   padding: 2px;
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   border-radius: 7px;
+  background: var(--surface); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--surface) 72%, transparent);
 }
 
@@ -2317,8 +2212,10 @@ button.danger {
   gap: 4px;
   min-height: 38px;
   padding: 4px 6px;
+  border: 1px solid var(--line); /* respaldo Chrome < 111 */
   border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
   border-radius: 7px;
+  background: var(--surface); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--surface) 72%, transparent);
   color: var(--ink);
   font-size: 13px;
@@ -2331,6 +2228,7 @@ button.danger {
   min-height: 28px;
   padding: 0;
   border-radius: 6px;
+  background: var(--panel-strong); /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
 }
 
@@ -2368,11 +2266,13 @@ button.danger {
 
 .ink-tool-btn:hover {
   color: var(--ink);
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .ink-tool-btn.is-active {
   color: #fff;
+  border-color: var(--accent); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent) 78%, #fff);
   background: var(--accent);
   box-shadow: 0 6px 14px rgba(42, 122, 109, 0.22);
@@ -2394,7 +2294,9 @@ button.danger {
 }
 
 .ink-width-btn.is-active {
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: var(--accent); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent) 44%, transparent);
 }
 
@@ -2431,8 +2333,8 @@ button.danger {
   place-items: center;
   padding: 0;
   border-radius: 6px;
-  border: 1px solid #c45d3e;
-  background: #c45d3e;
+  border: 1px solid var(--accent);
+  background: var(--accent);
   color: #fff;
   cursor: pointer;
   transition: background 0.1s;
@@ -2443,7 +2345,7 @@ button.danger {
 /* Botón activo en la toolbar lateral */
 .toolbar-ink-active {
   background: rgba(196,93,62,0.12) !important;
-  color: #c45d3e !important;
+  color: var(--accent) !important;
   border-color: rgba(196,93,62,0.3) !important;
 }
 
@@ -2650,6 +2552,25 @@ button.danger {
   gap: 10px;
 }
 
+/* Diálogo de texto (sustituye a window.prompt): la caja tiene que poder
+   tocarse con el dedo en la PDI. */
+.confirm-dialog .prompt-input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.confirm-dialog .prompt-input:focus {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 1px;
+}
+
 .confirm-danger {
   background: #c0392b;
   border-color: #c0392b;
@@ -2663,7 +2584,7 @@ button.danger {
 
 /* Botón de imantado activo en la topbar */
 .zoom-controls .snap-active {
-  color: #c45d3e;
+  color: var(--accent);
   border-color: rgba(196, 93, 62, 0.5);
   background: rgba(196, 93, 62, 0.12);
 }
@@ -2739,18 +2660,6 @@ a:focus-visible {
   padding: 14px;
   z-index: 900;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
-}
-
-.version-history header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.version-history header strong {
-  flex: 1;
-  font-size: 15px;
 }
 
 .version-history ul {
@@ -2867,7 +2776,6 @@ a:focus-visible {
   border-radius: 9px;
   overflow: hidden;
   background: rgba(13, 27, 43, 0.82);
-  backdrop-filter: blur(4px);
 }
 
 .mates3d-mode button {
@@ -2960,7 +2868,6 @@ a:focus-visible {
   border: 1px solid rgba(143, 176, 201, 0.28);
   border-radius: 10px;
   padding: 5px;
-  backdrop-filter: blur(4px);
 }
 
 .mates3d-btn-row button {
@@ -3037,11 +2944,11 @@ a:focus-visible {
   max-width: 190px;
   padding: 9px 14px;
   background: #ffffff;
-  border: 2px solid #2a7a6d;
+  border: 2px solid var(--accent-2);
   border-radius: 14px;
   font-size: 15px;
   line-height: 1.25;
-  color: #22302f;
+  color: var(--ink);
   text-align: center;
   cursor: grab;
   user-select: none;
@@ -3054,7 +2961,7 @@ a:focus-visible {
 
 .mindmap-node:active { cursor: grabbing; }
 .mindmap-node.is-linkable { cursor: crosshair; }
-.mindmap-node.is-link-source { outline: 2px dashed #c45d3e; outline-offset: 3px; }
+.mindmap-node.is-link-source { outline: 2px dashed var(--accent); outline-offset: 3px; }
 
 .mindmap-node-bar {
   position: absolute;
@@ -3130,7 +3037,7 @@ a:focus-visible {
 .mindmap-edge-input {
   width: 120px;
   padding: 2px 6px;
-  border: 1px solid #c45d3e;
+  border: 1px solid var(--accent);
   border-radius: 8px;
   background: #ffffff;
   text-align: center;
@@ -3156,7 +3063,6 @@ a:focus-visible {
   border: 1px solid #e3ddd2;
   border-radius: 10px;
   padding: 5px;
-  backdrop-filter: blur(4px);
 }
 
 .mindmap-toolbar button {
@@ -3170,8 +3076,8 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.mindmap-toolbar button:hover:not(:disabled) { border-color: #2a7a6d; color: #2a7a6d; }
-.mindmap-toolbar button.is-active { background: #2a7a6d; border-color: #2a7a6d; color: #fff; }
+.mindmap-toolbar button:hover:not(:disabled) { border-color: var(--accent-2); color: var(--accent-2); }
+.mindmap-toolbar button.is-active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
 .mindmap-toolbar button:disabled { opacity: 0.4; cursor: default; }
 
 /* --- Identidad Sistema Lámina EDUmind (nivel 1) ---
@@ -3204,13 +3110,7 @@ a:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-.music-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.music-sub {
+}.music-sub {
   margin: 0;
   font-size: 12px;
   color: var(--muted);
@@ -3242,7 +3142,9 @@ a:focus-visible {
 }
 .music-tick.is-active {
   color: var(--accent);
+  border-color: var(--accent); /* respaldo Chrome < 111 */
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   font-weight: 600;
 }
@@ -3313,9 +3215,9 @@ a:focus-visible {
     flex-direction: column;
     gap: 0.4rem;
     height: 100%;
-    padding: 0.85rem 1rem;
-    background: #fffaf0;
-    border: 1px solid #2a7a6d;
+    padding: 0.6rem 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--accent-2);
     border-radius: 12px;
     box-sizing: border-box;
     overflow: hidden;
@@ -3325,14 +3227,14 @@ a:focus-visible {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: #22302f;
+    color: var(--ink);
 }
 
 .musica-pista {
     margin: 0;
     font-size: 1.05rem;
     font-weight: 600;
-    color: #22302f;
+    color: var(--ink);
     /* Los títulos largos no deben empujar la atribución fuera del marco. */
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3350,14 +3252,81 @@ a:focus-visible {
     place-items: center;
     width: 2.4rem;
     height: 2.4rem;
-    border: 1px solid #2a7a6d;
+    border: 1px solid var(--accent-2);
     border-radius: 50%;
     background: #fff;
-    color: #22302f;
+    color: var(--ink);
     cursor: pointer;
 }
 
 .musica-controles button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* El reproductor de la pizarra dentro de su elemento: bajo las asas. */
+.musica-frame {
+    position: absolute;
+}
+
+/* Las asas de un overlay «directo» son más estrechas que las de una app. */
+.embed-overlay.is-directo .embed-move-handle-top { height: min(28px, 18%); }
+.embed-overlay.is-directo .embed-move-handle-bottom { left: min(12px, 8%); right: min(12px, 8%); height: min(12px, 8%); }
+.embed-overlay.is-directo .embed-move-handle-left,
+.embed-overlay.is-directo .embed-move-handle-right { top: min(28px, 18%); bottom: min(12px, 8%); width: min(12px, 8%); }
+
+/* …y sólo se ven al seleccionarlo: siguen ahí para arrastrar, pero una
+   tarjeta no debe ir siempre rodeada de rayas. */
+.embed-overlay.is-directo:not(.is-selected) .embed-move-handle { opacity: 0; }
+
+/* Volumen: compartido por el reproductor de la pizarra y el mando de SoundCloud. */
+.musica-volumen {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+}
+
+.musica-volumen input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    /* Alto de dedo: en una PDI un deslizador de 4 px no se acierta. */
+    height: 28px;
+    accent-color: var(--accent);
+}
+
+/* Mando propio bajo el reproductor de SoundCloud. Responde siempre, aunque
+   el marco no esté seleccionado. */
+.mando-musica {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.6rem;
+    box-sizing: border-box;
+    background: var(--panel);
+    border: 1px solid var(--accent-2);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    pointer-events: auto;
+}
+
+.mando-musica button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--accent-2);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.mando-musica button:disabled {
     opacity: 0.4;
     cursor: default;
 }
@@ -3437,9 +3406,9 @@ a:focus-visible {
 }
 
 .music-fuente.is-active {
-    border-color: #2a7a6d;
+    border-color: var(--accent-2);
     background: #eaf5f2;
-    color: #22302f;
+    color: var(--ink);
     font-weight: 600;
 }
 
@@ -3450,10 +3419,10 @@ a:focus-visible {
     margin-top: 0.35rem;
     padding: 0.3rem 0.6rem;
     font-size: 0.78rem;
-    border: 1px solid #2a7a6d;
+    border: 1px solid var(--accent-2);
     border-radius: 8px;
     background: #fff;
-    color: #22302f;
+    color: var(--ink);
     cursor: pointer;
 }
 
@@ -3532,7 +3501,7 @@ a:focus-visible {
   width: 14px;
   height: 14px;
   margin-top: -7px;
-  border: 2px solid #c45d3e;
+  border: 2px solid var(--accent);
   border-radius: 50%;
   background: #fff;
   cursor: crosshair;
@@ -3562,7 +3531,7 @@ a:focus-visible {
 .mindmap-inner.is-linking .mindmap-node-link { pointer-events: none; }
 
 .mindmap-node.is-link-target {
-  outline: 2px solid #c45d3e;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   background: #fff6f2;
 }
@@ -3583,15 +3552,6 @@ a:focus-visible {
 
 /* ── Paneles nuevos del menú principal (Respirar, Apps, Nube) ───────────────
    Comparten la caja de .tool-palette; aquí solo va lo propio de cada uno. */
-.breath-header,
-.apps-header,
-.nube-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
 .breath-sub,
 .apps-sub,
 .nube-sub {
@@ -3630,7 +3590,7 @@ a:focus-visible {
 
 .breath-estrategia strong { font-size: 14px; }
 .breath-estrategia small { color: var(--muted); font-size: 12px; line-height: 1.35; }
-.breath-estrategia.is-active { border-color: #6366f1; background: color-mix(in srgb, #6366f1 10%, transparent); }
+.breath-estrategia.is-active { border-color: #6366f1; background: rgba(99, 102, 241, 0.1); background: color-mix(in srgb, #6366f1 10%, transparent); }
 .breath-estrategia:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .breath-modos,
@@ -3651,7 +3611,7 @@ a:focus-visible {
     cursor: pointer;
 }
 
-.breath-modo.is-active { border-color: #6366f1; background: color-mix(in srgb, #6366f1 14%, transparent); }
+.breath-modo.is-active { border-color: #6366f1; background: rgba(99, 102, 241, 0.14); background: color-mix(in srgb, #6366f1 14%, transparent); }
 
 .breath-auto {
     display: flex;
@@ -3716,14 +3676,14 @@ a:focus-visible {
 }
 
 .nube-estado { margin: 0; line-height: 1.45; }
-.nube-estado.is-embed { color: #2a7a6d; }
+.nube-estado.is-embed { color: var(--accent-2); }
 .nube-estado.is-launcher { color: #a2601f; }
 .nube-estado.is-error { color: #b3453b; }
 
 .nube-ejemplos { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .nube-ejemplos li { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 .nube-ejemplos code { color: var(--muted); font-size: 11px; word-break: break-all; }
-.nube-ejemplos li.is-active strong { color: #2a7a6d; }
+.nube-ejemplos li.is-active strong { color: var(--accent-2); }
 
 /* Contador de rondas del panel de respiración. */
 .breath-auto input[type="number"] {
@@ -3734,6 +3694,115 @@ a:focus-visible {
     background: var(--panel);
     color: inherit;
     font-size: 13px;
+}
+
+/* --- Ventana de acceso: en este dispositivo o con el móvil ------------ */
+/* «Entrar» y «Conectar cuenta» ahora son botones: quitarles la altura mínima global. */
+button.auth-pill,
+button.auth-banner-login {
+  min-height: 0;
+  border-radius: 20px;
+}
+
+button.auth-banner-login {
+  border: 0;
+  border-radius: 8px;
+}
+
+
+/* La caja (fondo, borde, radio, sombra) la da .confirm-dialog: un solo modal
+   para Entrar y para Confirmar. Aquí solo lo propio de Entrar. */
+.entrar-dialogo {
+  position: relative;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  color: var(--ink);
+}
+
+.entrar-dialogo h2 {
+  margin: 0 32px 16px 0;
+  font-size: 18px;
+}
+
+.entrar-cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  min-height: 44px;
+}
+
+.entrar-opciones {
+  display: grid;
+  gap: 10px;
+}
+
+.entrar-opcion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-strong);
+  color: var(--ink);
+  font: inherit;
+  justify-content: flex-start;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.entrar-opcion span {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.entrar-opcion strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.entrar-opcion-principal {
+  border-color: var(--accent-2);
+}
+
+.entrar-opcion-principal > svg {
+  color: var(--accent-2);
+}
+
+.entrar-opcion:hover,
+.entrar-opcion:focus-visible {
+  border-color: var(--accent-2);
+}
+
+.entrar-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* El QR siempre sobre blanco: en tema oscuro, algunos móviles no lo leen invertido. */
+.entrar-qr img {
+  width: min(360px, 100%);
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.entrar-paso {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.entrar-nota {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ── Lista accesible de elementos del lienzo ─────────────────────────
@@ -3779,9 +3848,273 @@ a:focus-visible {
   cursor: pointer;
 }
 .lista-elementos-a11y [role="option"][aria-selected="true"] {
+  background: transparent; /* respaldo Chrome < 111 */
   background: color-mix(in srgb, var(--accent-2) 16%, transparent);
   outline: 2px solid var(--accent-2);
 }
 @media (max-width: 720px) {
   .lista-elementos-a11y { left: 16px; bottom: 112px; }
+}
+
+/* ── Fase 1: herramientas de aula a un toque ──────────────────────────────── */
+
+/* Barra de acciones anclada al widget seleccionado (HTML sobre el lienzo). */
+.acciones-widget {
+  position: absolute;
+  z-index: 9000; /* por encima de los iframes de los overlays */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 8px);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 26px rgba(34, 48, 47, 0.18);
+}
+
+.acciones-widget > button,
+.acciones-widget > select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.acciones-widget > button.acciones-preset {
+  min-width: 44px;
+  padding: 0 8px;
+  font-weight: 600;
+  justify-content: center;
+}
+
+.acciones-widget > button.is-active {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: #fff;
+}
+
+.acciones-etiqueta {
+  margin-left: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.acciones-valor {
+  min-width: 28px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.acciones-sep {
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.acciones-popover {
+  flex-basis: 100%;
+  display: grid;
+  gap: 10px;
+  padding: 10px 6px 4px;
+  border-top: 1px solid var(--line);
+}
+
+.acciones-popover label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.acciones-popover textarea {
+  min-width: 260px;
+  min-height: 160px;
+  padding: 10px 12px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.acciones-popover-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.acciones-popover-botones button {
+  min-height: 44px;
+}
+
+.acciones-enlace {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  background: transparent;
+}
+
+/* Widget a toda la pantalla */
+.widget-maximizado {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: var(--board-bg);
+}
+
+.widget-maximizado-salir {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 9501;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  font-size: 17px;
+}
+
+/* Edición de nota o texto sobre el lienzo: mismas métricas que el nodo Konva */
+.editor-texto {
+  position: absolute;
+  z-index: 9000;
+  box-sizing: border-box;
+  margin: 0;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  font-family: inherit;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  transform-origin: top left;
+}
+
+.editor-texto-nota {
+  border-radius: 12px;
+}
+
+/* Favoritos del perfil, abajo y en el centro */
+.barra-favoritos {
+  position: fixed;
+  z-index: 40;
+  bottom: 22px;
+  left: calc(50% + 55px); /* centrada en el lienzo, no en la ventana (menú de 124 px a la izquierda) */
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 10px 30px rgba(34, 48, 47, 0.16);
+}
+
+.barra-favoritos button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 72px;
+  min-height: 56px;
+  padding: 6px 4px;
+  font-size: 12px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.barra-favoritos button:hover,
+.barra-favoritos button:focus-visible {
+  background: var(--panel-strong);
+  border-color: var(--line);
+}
+
+@media (max-width: 900px) {
+  .barra-favoritos { display: none; }
+}
+
+/* ── Panel único (components/ui/Panel.tsx) ──────────────────────────────── */
+.panel-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.panel-titulo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.panel-titulo strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.panel-titulo small {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.panel-titulo svg {
+  flex: none;
+  color: var(--accent-2);
+}
+
+.panel-cerrar {
+  width: 44px;
+  min-height: 44px;
+}
+
+/* El panel de sala es oscuro: la cabecera hereda su color */
+.sala-panel .panel-titulo strong,
+.sala-panel .panel-titulo svg,
+.sala-panel .panel-cerrar {
+  color: var(--panel);
+}
+
+.sala-panel .panel-cerrar {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Paletas de Archivo y Web: botones anchos, de una fila, con texto completo */
+.tool-palette-grid-ancha {
+  grid-template-columns: 1fr;
+}
+
+.tool-palette-grid-ancha button {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  font-size: 15px;
+  text-align: left;
+}
+
+.tool-palette-nota {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.apps-extras {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 4px;
 }

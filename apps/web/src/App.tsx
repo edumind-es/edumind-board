@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { newId } from "./lib/ids";
-import { BoxSelect, Circle, Cloud, CloudOff, Copy, History, Library, LogIn, LogOut, Magnet, Minus, Moon, RefreshCw, RotateCcw, Save, Send, ShieldOff, Sun, User, Users, X, ZoomIn } from "lucide-react";
+import { BoxSelect, Circle, Cloud, CloudOff, Copy, History, Library, LogIn, LogOut, Magnet, Maximize2, Minus, Redo2, RefreshCw, RotateCcw, Save, Send, ShieldOff, Undo2, User, Users, X, ZoomIn } from "lucide-react";
 import {
   boardDocumentSchema,
   enMegas,
@@ -9,24 +9,32 @@ import {
 } from "@edumind-board/shared";
 import { AuthBanner } from "./components/AuthBanner";
 import { FeedbackHost, confirmDialog, toast } from "./components/ui/feedback";
-import { ActivityGuide } from "./components/ActivityGuide";
 import { AulaView } from "./components/AulaView";
 import { BoardCanvas } from "./components/BoardCanvas";
 import { BoardLibrary } from "./components/BoardLibrary";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { Inspector } from "./components/Inspector";
 import { ListaElementosAccesible } from "./components/ListaElementosAccesible";
 import { GlobalInkToolbar } from "./components/GlobalInkToolbar";
 import { ProjectorView } from "./components/ProjectorView";
-import { ResourcePicker } from "./components/ResourcePicker";
-import { SalaPanel } from "./components/SalaPanel";
-import { VersionHistory } from "./components/VersionHistory";
 import { ShareView } from "./components/ShareView";
 import { Toolbar } from "./components/Toolbar";
+import { BarraFavoritos } from "./components/BarraFavoritos";
+import { Autoguardado, type CloudSyncState } from "./components/Autoguardado";
+import { perezoso } from "./lib/perezoso";
+import { IDIOMAS, t, useIdioma, type Idioma } from "./lib/idioma";
+
+// Paneles que no hacen falta para ver el tablero: cada uno en su chunk.
+const Inspector = perezoso<object>(() => import("./components/Inspector").then((m) => ({ default: m.Inspector })));
+const ResourcePicker = perezoso<ComponentProps<typeof import("./components/ResourcePicker").ResourcePicker>>(() => import("./components/ResourcePicker").then((m) => ({ default: m.ResourcePicker })));
+const VersionHistory = perezoso<ComponentProps<typeof import("./components/VersionHistory").VersionHistory>>(() => import("./components/VersionHistory").then((m) => ({ default: m.VersionHistory })));
+const SalaPanel = perezoso<ComponentProps<typeof import("./components/SalaPanel").SalaPanel>>(() => import("./components/SalaPanel").then((m) => ({ default: m.SalaPanel })));
+const EntrarDialog = perezoso<ComponentProps<typeof import("./components/EntrarDialog").EntrarDialog>>(() => import("./components/EntrarDialog").then((m) => ({ default: m.EntrarDialog })));
+const ActivityGuide = perezoso<ComponentProps<typeof import("./components/ActivityGuide").ActivityGuide>>(() => import("./components/ActivityGuide").then((m) => ({ default: m.ActivityGuide })));
+import { WidgetMaximizado } from "./components/WidgetMaximizado";
 import { createActivity, type ActivityBlueprint } from "./activities/catalog";
 import { apiBaseUrl } from "./lib/api";
 import { createShare, deleteRemoteBoard, listShares, publishBoard, revokeShare } from "./lib/api";
-import { pushBoard, reconcileBoards } from "./lib/sync";
+import { reconcileBoards } from "./lib/sync";
 import { ArchivoDemasiadoGrande, guardarArchivoLocal } from "./lib/almacenLocal";
 import { trackEvent, pruneOldEvents } from "./lib/analytics";
 import { isTrustedOrigin, type PluginMessage } from "./lib/hubApps";
@@ -52,39 +60,49 @@ import {
 } from "./lib/localDb";
 import { useBoardStore } from "./lib/store";
 import type { BoardTemplate } from "./lib/templates";
+import { TOKENS } from "./lib/tokens";
 
 function statusText(state: string) {
-  if (state === "dirty") return "Guardado local pendiente";
-  if (state === "publishing") return "Publicando…";
-  if (state === "published") return "Publicado";
-  if (state === "error") return "Error al publicar";
-  return "Guardado local";
+  if (state === "dirty") return t("estado.pendiente");
+  if (state === "publishing") return t("estado.publicando");
+  if (state === "published") return t("estado.publicado");
+  if (state === "error") return t("estado.error");
+  return t("estado.local");
 }
 
-type CloudSyncState = "idle" | "syncing" | "synced" | "offline" | "conflict";
 
 function cloudSyncText(state: CloudSyncState) {
-  if (state === "syncing") return "Sincronizando…";
-  if (state === "synced") return "Sincronizado";
-  if (state === "offline") return "Solo local";
-  if (state === "conflict") return "Conflicto resuelto";
+  if (state === "syncing") return t("nube.sincronizando");
+  if (state === "synced") return t("nube.sincronizado");
+  if (state === "offline") return t("nube.local");
+  if (state === "conflict") return t("nube.conflicto");
   return "";
 }
 
 function EditorApp() {
-  const board = useBoardStore((state) => state.board);
+  // Selectores finos: EditorApp ya no se suscribe al tablero entero. Lo que
+  // necesita pintar (título, tema, zoom) va por separado; los manejadores
+  // leen el documento con useBoardStore.getState() en el momento de actuar.
+  // El guardado, que sí necesita cada cambio, vive en <Autoguardado>.
+  const boardId = useBoardStore((state) => state.board?.id ?? null);
+  const boardTitle = useBoardStore((state) => state.board?.title ?? "");
+  const boardTheme = useBoardStore((state) => state.board?.theme ?? "edumind");
+  const zoomPct = useBoardStore((state) => Math.round((state.board?.viewport.zoom ?? 1) * 100));
   const saveState = useBoardStore((state) => state.saveState);
   const shareToken = useBoardStore((state) => state.shareToken);
   const selectedId = useBoardStore((state) => state.selectedId);
   const _historyIndex = useBoardStore((state) => state._historyIndex);
-  const _history = useBoardStore((state) => state._history);
+  const historyLength = useBoardStore((state) => state._history.length);
+  // Idioma del shell: suscribirse aquí repinta toda la barra al cambiarlo.
+  const idioma = useIdioma((s) => s.idioma);
+  const setIdioma = useIdioma((s) => s.setIdioma);
   const setBoard = useBoardStore((state) => state.setBoard);
   const setSaveState = useBoardStore((state) => state.setSaveState);
   const setShareToken = useBoardStore((state) => state.setShareToken);
   const updateBoard = useBoardStore((state) => state.updateBoard);
   const setTheme = useBoardStore((state) => state.setTheme);
   const _addElement = useBoardStore((state) => state.addElement);
-  const addElementObject = useBoardStore((state) => state.addElementObject);
+  const addElementEnVista = useBoardStore((state) => state.addElementEnVista);
   // Wrapper que trackea el widget añadido
   const addElement = useCallback((type: Parameters<typeof _addElement>[0]) => {
     _addElement(type);
@@ -106,15 +124,22 @@ function EditorApp() {
   const [presentation, setPresentation] = useState(false);
   const [nocheOn, setNocheOn] = useState(isNocheEnabled);
   const [cloudSync, setCloudSync] = useState<CloudSyncState>("idle");
-  const [libraryOpen, setLibraryOpen] = useState(true);
-  const [resourcePickerOpen, setResourcePickerOpen] = useState(false);
+  // Un solo panel flotante abierto a la vez (ver PanelId en lib/store.ts).
+  // La biblioteca ya no arranca abierta: lo primero que se ve es el tablero.
+  const panelAbierto = useBoardStore((state) => state.panelAbierto);
+  const setPanelAbierto = useBoardStore((state) => state.setPanelAbierto);
+  const togglePanel = useBoardStore((state) => state.togglePanel);
+  const cerrarPanel = useBoardStore((state) => state.cerrarPanel);
+  const libraryOpen = panelAbierto === "biblioteca";
+  const resourcePickerOpen = panelAbierto === "recursos";
+  const versionsOpen = panelAbierto === "versiones";
+  const salaOpen = panelAbierto === "sala";
   const [boards, setBoards] = useState<BoardSummary[]>([]);
   const [activeShares, setActiveShares] = useState<Array<{ token: string; active: boolean }>>([]);
   const [authState, setAuthState] = useState<AuthState>({ status: "checking" });
+  const [entrarAbierto, setEntrarAbierto] = useState(false);
   const [salaCode, setSalaCode] = useState<string | null>(null);
-  const [salaOpen, setSalaOpen] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [versionsOpen, setVersionsOpen] = useState(false);
   const [recordFrames, setRecordFrames] = useState<string[]>([]);
   const [activeProfileId, setActiveProfileId] = useState(DEFAULT_PROFILE_ID);
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
@@ -149,11 +174,16 @@ function EditorApp() {
   }, []);
 
   const canUndo = _historyIndex > 0;
-  const canRedo = _historyIndex < _history.length - 1;
+  const canRedo = _historyIndex < historyLength - 1;
 
-  async function refreshBoardList() {
+  const refreshBoardList = useCallback(async () => {
     setBoards(await listBoardsLocal());
-  }
+  }, []);
+  // La lista de la biblioteca solo se relee si está a la vista: antes cada
+  // guardado (350 ms tras cada cambio) releía y validaba todos los tableros.
+  const onGuardado = useCallback(() => {
+    if (useBoardStore.getState().panelAbierto === "biblioteca") void refreshBoardList();
+  }, [refreshBoardList]);
 
   const refreshShares = useCallback(async (boardId: string) => {
     if (!isAuthenticated) return;
@@ -198,17 +228,6 @@ function EditorApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Emitir BroadcastChannel cuando el board se guarda
-  useEffect(() => {
-    if (board && saveState === "local") {
-      try {
-        const ch = new BroadcastChannel("edumind-board-sync");
-        ch.postMessage({ type: "board-saved", boardId: board.id, sourceId: syncClientIdRef.current });
-        ch.close();
-      } catch { /* ignorar si no disponible */ }
-    }
-  }, [board, saveState]);
-
   useEffect(() => {
     loadLastBoardLocal().then((localBoard) => {
       const initial = localBoard ?? (defaultTemplate ? applyTemplate(defaultTemplate) : createEmptyBoard());
@@ -219,22 +238,12 @@ function EditorApp() {
   }, [setBoard, defaultTemplate]);
 
   useEffect(() => {
-    if (!board || !isAuthenticated) {
+    if (!boardId || !isAuthenticated) {
       setActiveShares([]);
       return;
     }
-    void refreshShares(board.id);
-  }, [board?.id, isAuthenticated, refreshShares]);
-
-  useEffect(() => {
-    if (!board) return;
-    const timeout = window.setTimeout(async () => {
-      await saveBoardLocal(board);
-      await refreshBoardList();
-      if (saveState === "dirty") setSaveState("local");
-    }, 350);
-    return () => window.clearTimeout(timeout);
-  }, [board, saveState, setSaveState]);
+    void refreshShares(boardId);
+  }, [boardId, isAuthenticated, refreshShares]);
 
   // Reconciliación local↔nube al iniciar sesión (o al recuperar la sesión).
   // Sube los tableros locales, baja los que solo están en la nube y resuelve
@@ -257,18 +266,6 @@ function EditorApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated]);
 
-  // Sube el tablero activo a la nube tras dejar de editar (debounce 2.5s),
-  // solo con sesión. Si no hay red, queda en "solo local" sin interrumpir.
-  useEffect(() => {
-    if (!board || !isAuthenticated) return;
-    const snapshot = board;
-    const timeout = window.setTimeout(async () => {
-      setCloudSync("syncing");
-      const result = await pushBoard(snapshot);
-      setCloudSync(result === "saved" ? "synced" : result === "conflict" ? "conflict" : "offline");
-    }, 2500);
-    return () => window.clearTimeout(timeout);
-  }, [board, isAuthenticated]);
 
   useEffect(() => {
     const persistCurrentBoard = () => {
@@ -314,7 +311,7 @@ function EditorApp() {
     setShareToken(null);
     setActiveActivity(null);
     await refreshBoardList();
-    setLibraryOpen(false);
+    setPanelAbierto(null);
   }
 
   // ── Crear board desde plantilla ────────────────────────────────────────────
@@ -327,7 +324,7 @@ function EditorApp() {
     setShareToken(null);
     setActiveActivity(null);
     await refreshBoardList();
-    setLibraryOpen(false);
+    setPanelAbierto(null);
     void trackEvent({ type: "template_used", templateId: template.id });
   }
 
@@ -358,8 +355,7 @@ function EditorApp() {
     setShareToken(null);
     setActiveActivity(activity);
     await refreshBoardList();
-    setLibraryOpen(false);
-    setResourcePickerOpen(false);
+    setPanelAbierto(null);
     void trackEvent({ type: "template_used", templateId: activity.boardTemplateId ?? activity.id });
   }
 
@@ -367,7 +363,7 @@ function EditorApp() {
   async function activarSala() {
     if (salaCode) {
       // Sala ya activa → toggle panel
-      setSalaOpen((open) => !open);
+      togglePanel("sala");
       return;
     }
     try {
@@ -379,7 +375,7 @@ function EditorApp() {
       if (!res.ok) throw new Error("No se pudo crear la sala");
       const data = (await res.json()) as { code: string };
       setSalaCode(data.code);
-      setSalaOpen(true);
+      setPanelAbierto("sala");
     } catch {
       toast("Para abrir una sala necesitas iniciar sesión con tu cuenta EDUmind.", "error");
     }
@@ -392,7 +388,7 @@ function EditorApp() {
       credentials: "include"
     }).catch(() => {});
     setSalaCode(null);
-    setSalaOpen(false);
+    cerrarPanel("sala");
   }
 
   // ── Grabación de sesión ───────────────────────────────────────────────────
@@ -416,7 +412,7 @@ function EditorApp() {
     }
     setRecording(false);
     setRecordFrames((frames) => {
-      if (frames.length > 0) downloadSlideshow(frames, board?.title ?? "Board");
+      if (frames.length > 0) downloadSlideshow(frames, useBoardStore.getState().board?.title ?? "Board");
       return [];
     });
   }
@@ -446,15 +442,15 @@ function EditorApp() {
 <div class="bar">
   <button onclick="go(-1)">◀ Anterior</button>
   <div class="info"><span id="n">1</span> / <span id="t">0</span><br><small>${title.replace(/</g, "&lt;")} · ${date}</small></div>
-  <button onclick="go(1)">Siguiente ▶</button>
-  <button onclick="tp()" id="pb">▶ Play</button>
+  <button onclick="go(1)">Siguiente</button>
+  <button onclick="tp()" id="pb">Reproducir</button>
 </div>
 <script>
 var ff=${framesJson},i=0,tm=null;
 document.getElementById('t').textContent=ff.length;
 function show(){document.getElementById('f').src=ff[i];document.getElementById('n').textContent=i+1;}
 function go(d){i=(i+d+ff.length)%ff.length;show();}
-function tp(){if(tm){clearInterval(tm);tm=null;document.getElementById('pb').textContent='▶ Play';}else{tm=setInterval(function(){go(1);},3000);document.getElementById('pb').textContent='⏹ Stop';}}
+function tp(){if(tm){clearInterval(tm);tm=null;document.getElementById('pb').textContent='Reproducir';}else{tm=setInterval(function(){go(1);},3000);document.getElementById('pb').textContent='Parar';}}
 show();
 </script>
 </body>
@@ -605,6 +601,9 @@ show();
     if (e.key === "Escape") {
       setPresentation(false);
       useBoardStore.getState().setSelectedId(null);
+      useBoardStore.getState().setMaximizado(null);
+      useBoardStore.getState().setEditandoTexto(null);
+      setPanelAbierto(null);
       return;
     }
     if (e.key === "f" || e.key === "F") { setPresentation(true); return; }
@@ -616,11 +615,11 @@ show();
     }
 
     // Bloquear/desbloquear elemento seleccionado
-    if ((e.key === "l" || e.key === "L") && selectedId && board) {
-      const el = board.elements.find((el) => el.id === selectedId);
+    if ((e.key === "l" || e.key === "L") && selectedId) {
+      const el = useBoardStore.getState().board?.elements.find((el) => el.id === selectedId);
       if (el) updateElement(el.id, { locked: !el.locked });
     }
-  }, [board, selectedId, undo, redo, duplicateSelected, copySelected, cutSelected, pasteClipboard, removeSelected, addElement, updateElement]);
+  }, [selectedId, undo, redo, duplicateSelected, copySelected, cutSelected, pasteClipboard, removeSelected, addElement, updateElement]);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
@@ -635,7 +634,7 @@ show();
     setShareToken(null);
     setActiveActivity(null);
     await refreshBoardList();
-    setLibraryOpen(false);
+    setPanelAbierto(null);
   }
 
   async function deleteBoard(id: string) {
@@ -652,7 +651,7 @@ show();
     if (isAuthenticated) {
       void deleteRemoteBoard(id).catch(() => { /* offline: se resolverá luego */ });
     }
-    if (board?.id === id) {
+    if (boardId === id) {
       const fallback = await loadLastBoardLocal();
       const next = fallback ?? createEmptyBoard();
       await saveBoardLocal(next);
@@ -664,6 +663,7 @@ show();
   }
 
   function exportBoard() {
+    const board = useBoardStore.getState().board;
     if (!board) return;
     const blob = new Blob([JSON.stringify(board, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -711,7 +711,7 @@ show();
 
     try {
       const url = await guardarArchivoLocal(newId(), file);
-      useBoardStore.getState().addElementObject(
+      useBoardStore.getState().addElementEnVista(
         createFileElement({
           url,
           name: file.name,
@@ -730,9 +730,10 @@ show();
   }
 
   async function onPublish() {
+    const board = useBoardStore.getState().board;
     if (!board) return;
     if (!isAuthenticated) {
-      window.location.href = getLoginUrl();
+      setEntrarAbierto(true);
       return;
     }
     try {
@@ -748,9 +749,10 @@ show();
   }
 
   async function onShare() {
+    const board = useBoardStore.getState().board;
     if (!board) return;
     if (!isAuthenticated) {
-      window.location.href = getLoginUrl();
+      setEntrarAbierto(true);
       return;
     }
     try {
@@ -777,7 +779,7 @@ show();
     try {
       await revokeShare(token);
       if (shareToken === token) setShareToken(null);
-      if (board) await refreshShares(board.id);
+      if (boardId) await refreshShares(boardId);
     } catch (error) {
       console.error(error);
       setSaveState("error");
@@ -785,6 +787,7 @@ show();
   }
 
   function setZoom(nextZoom: number) {
+    const board = useBoardStore.getState().board;
     if (!board) return;
     updateBoard({
       viewport: { ...board.viewport, zoom: Math.min(4, Math.max(0.15, nextZoom)) }
@@ -795,7 +798,7 @@ show();
     updateBoard({ viewport: { x: 0, y: 0, zoom: 1 } });
   }
 
-  if (!board) {
+  if (!boardId) {
     return (
       <main className="empty-state lm-page">
         <div className="lm-plate-top lm-plate-top--compact" aria-hidden="true">
@@ -804,30 +807,41 @@ show();
         <div className="lm-wrap" style={{ paddingTop: "3rem" }}>
           <div className="lm-plate-meta">
             <span className="lm-fig">EDUmind · Board</span>
-            <span>Preparando</span>
+            <span>{t("cargando.meta")}</span>
           </div>
-          <p className="lm-kicker" style={{ marginTop: "2rem" }}>Aplicación · pizarra de aula</p>
+          <p className="lm-kicker" style={{ marginTop: "2rem" }}>{t("cargando.kicker")}</p>
           <h1 className="lm-display">EDUmind<br />Board</h1>
-          <p className="lm-tagline">Preparando el espacio de trabajo…</p>
+          <p className="lm-tagline">{t("cargando.tagline")}</p>
         </div>
       </main>
     );
   }
 
+  // ⚠️ El lienzo de «Presentar» tiene que ser EL MISMO componente que el del
+  // editor, no otro igual: por eso las dos ramas comparten envoltorio y el
+  // <main> lleva la misma `key`. Antes cada rama montaba su BoardCanvas, y
+  // entrar o salir de presentar lo destruía todo: la música (SoundCloud o la
+  // de la pizarra) se cortaba y había que volver a darle a reproducir, y el
+  // medidor de ruido se apagaba. Hay una prueba que vigila esto.
   if (presentation) {
     return (
-      <>
-        <BoardCanvas readonly presentation liveControls />
+      <div className={`app-shell theme-${boardTheme}`}>
+        <main key="lienzo" aria-label={t("lienzo.main")}>
+          <ErrorBoundary fallback={<div className="widget-error">Error en el canvas. Recarga la página.</div>}>
+            <BoardCanvas readonly presentation liveControls captureRef={captureFnRef} />
+          </ErrorBoundary>
+        </main>
         <button className="exit-presentation" type="button" onClick={() => setPresentation(false)}>
           <X size={20} />
-          Salir
+          {t("salir")}
         </button>
-      </>
+      </div>
     );
   }
 
   return (
-    <div className={`app-shell theme-${board.theme}`}>
+    <div className={`app-shell theme-${boardTheme}`}>
+      <Autoguardado isAuthenticated={isAuthenticated} clientId={syncClientIdRef.current} onGuardado={onGuardado} onCloudSync={setCloudSync} />
       {/* Identidad Sistema Lámina (nivel 1): barra de mundos EDUmind */}
       <div className="lm-plate-top lm-plate-top--compact lm-plate-fixed" aria-hidden="true">
         <i /><i /><i /><i /><i />
@@ -837,64 +851,70 @@ show();
           <h1>EDUmind Board</h1>
           <span>{statusText(saveState)}</span>
         </div>
-        <button type="button" className="icon-only" title="Biblioteca" aria-label="Abrir biblioteca de boards"
-          aria-expanded={libraryOpen} onClick={() => setLibraryOpen((open) => !open)}>
+        <button type="button" className="icon-only" title={t("biblioteca")} aria-label={t("biblioteca.abrir")}
+          aria-expanded={libraryOpen} onClick={() => { togglePanel("biblioteca"); void refreshBoardList(); }}>
           <Library size={18} />
         </button>
         <input
           className="title-input"
-          value={board.title}
+          value={boardTitle}
           onChange={(event) => updateBoard({ title: event.target.value })}
-          aria-label="Título del board"
+          aria-label={t("titulo.board")}
         />
-        <select value={board.theme} aria-label="Tema visual del board" onChange={(event) => setTheme(event.target.value as typeof board.theme)}>
-          <option value="edumind">EDUmind</option>
-          <option value="eink">E-Ink · Papel</option>
-          <option value="ocean">Ocean</option>
-          <option value="forest">Forest</option>
-        </select>
-        <button
-          type="button"
-          className={`icon-only${nocheOn ? " snap-active" : ""}`}
-          title={nocheOn ? "Modo noche activo — proyección en aula a oscuras" : "Activar modo noche para proyectar en aula a oscuras"}
-          aria-label="Alternar modo noche de proyección"
-          aria-pressed={nocheOn}
-          onClick={() => {
-            const next = !nocheOn;
-            applyNoche(next);
-            setNocheOn(next);
+        {/* Un solo conmutador de aspecto. Antes había dos en la misma barra:
+            el tema del tablero (guardado en el documento) y el modo noche de
+            la pantalla (guardado en el dispositivo). Aquí «Noche» es una
+            opción más; elegir cualquier otra apaga el modo noche. */}
+        <select
+          value={nocheOn ? "noche" : boardTheme}
+          aria-label={t("aspecto")}
+          title={t("aspecto.ayuda")}
+          onChange={(event) => {
+            const valor = event.target.value;
+            if (valor === "noche") { applyNoche(true); setNocheOn(true); return; }
+            if (nocheOn) { applyNoche(false); setNocheOn(false); }
+            setTheme(valor as typeof boardTheme);
           }}
         >
-          {nocheOn ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-        <div className="zoom-controls" aria-label="Zoom">
-          <button type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled={!canUndo}
+          <option value="edumind">{t("aspecto.lamina")}</option>
+          <option value="eink">{t("aspecto.eink")}</option>
+          <option value="ocean">{t("aspecto.oceano")}</option>
+          <option value="forest">{t("aspecto.bosque")}</option>
+          <option value="noche">{t("aspecto.noche")}</option>
+        </select>
+        {/* Idioma del shell (se guarda en el dispositivo, no en el tablero) */}
+        <select value={idioma} aria-label={t("idioma")} title={t("idioma")}
+          onChange={(event) => setIdioma(event.target.value as Idioma)}>
+          {IDIOMAS.map((opcion) => <option key={opcion.id} value={opcion.id}>{opcion.nombre}</option>)}
+        </select>
+        <div className="zoom-controls" aria-label={t("zoom")}>
+          <button type="button" title={t("deshacer.titulo")} aria-label={t("deshacer")} disabled={!canUndo}
             onClick={undo} className={canUndo ? "" : "disabled"}>
-            ↩
+            <Undo2 size={16} />
           </button>
-          <button type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled={!canRedo}
+          <button type="button" title={t("rehacer.titulo")} aria-label={t("rehacer")} disabled={!canRedo}
             onClick={redo} className={canRedo ? "" : "disabled"}>
-            ↪
+            <Redo2 size={16} />
           </button>
-          <button type="button" title="Alejar" aria-label="Alejar zoom" onClick={() => setZoom(board.viewport.zoom - 0.1)}>
+          <button type="button" title={t("alejar")} aria-label={t("alejar.aria")} onClick={() => setZoom(zoomPct / 100 - 0.1)}>
             <Minus size={16} />
           </button>
-          <span>{Math.round(board.viewport.zoom * 100)}%</span>
-          <button type="button" title="Acercar" aria-label="Acercar zoom" onClick={() => setZoom(board.viewport.zoom + 0.1)}>
+          <span>{zoomPct}%</span>
+          <button type="button" title={t("acercar")} aria-label={t("acercar.aria")} onClick={() => setZoom(zoomPct / 100 + 0.1)}>
             <ZoomIn size={16} />
           </button>
-          <button type="button" title="Recentrar vista" aria-label="Recentrar vista" onClick={resetView}>
+          <button type="button" title={t("recentrar")} aria-label={t("recentrar")} onClick={resetView}>
             <RotateCcw size={16} />
           </button>
           <button type="button" className={snapEnabled ? "snap-active" : ""}
-            title={snapEnabled ? "Imantado activado: los elementos se alinean al arrastrar" : "Imantado desactivado"}
-            aria-label="Alternar imantado de alineación" aria-pressed={snapEnabled}
+            title={snapEnabled ? t("imantado.on") : t("imantado.off")}
+            aria-label={t("imantado.aria")} aria-pressed={snapEnabled}
             onClick={toggleSnap}>
             <Magnet size={16} />
           </button>
           <button type="button" className={marqueeMode ? "snap-active" : ""}
-            title={marqueeMode ? "Modo selección activo: arrastra para seleccionar varios widgets" : "Modo selección: arrastra un marco para elegir varios widgets"}
-            aria-label="Alternar modo selección" aria-pressed={marqueeMode}
+            title={marqueeMode ? t("seleccion.on") : t("seleccion.off")}
+            aria-label={t("seleccion.aria")} aria-pressed={marqueeMode}
             onClick={toggleMarqueeMode}>
             <BoxSelect size={16} />
           </button>
@@ -904,7 +924,7 @@ show();
         {isAuthenticated && cloudSync !== "idle" && (
           <span
             className={`cloud-sync cloud-sync-${cloudSync}`}
-            title="Sincronización de tus tableros con tu cuenta EDUmind"
+            title={t("nube.titulo")}
             aria-live="polite"
           >
             {cloudSync === "syncing" && <RefreshCw size={13} className="cloud-sync-spin" />}
@@ -921,34 +941,34 @@ show();
             <div className="auth-pill" title={authUser?.email}>
               <User size={14} />
               <span>{authUser?.username ?? authUser?.email}</span>
-              <a className="auth-pill-logout" href={getLogoutUrl()} title="Cerrar sesión">
+              <a className="auth-pill-logout" href={getLogoutUrl()} title={t("sesion.cerrar")}>
                 <LogOut size={14} />
               </a>
             </div>
           ) : (
-            <a className="auth-pill auth-pill-anon" href={getLoginUrl()} title="Iniciar sesión con EDUmind">
+            <button type="button" className="auth-pill auth-pill-anon" onClick={() => setEntrarAbierto(true)} title={t("sesion.entrar.titulo")}>
               <LogIn size={14} />
-              <span>Entrar</span>
-            </a>
+              <span>{t("sesion.entrar")}</span>
+            </button>
           )
         )}
 
         <button
           type="button"
           onClick={onPublish}
-          title={isAuthenticated ? "Publicar board" : "Inicia sesión para publicar"}
+          title={isAuthenticated ? t("publicar.titulo") : t("publicar.sin")}
         >
           <Save size={18} />
-          Publicar
+          {t("publicar")}
         </button>
         {isAuthenticated && (
           <button
             type="button"
             className="icon-only"
-            title="Historial de versiones publicadas"
-            aria-label="Historial de versiones publicadas"
+            title={t("versiones")}
+            aria-label={t("versiones")}
             aria-expanded={versionsOpen}
-            onClick={() => setVersionsOpen((open) => !open)}
+            onClick={() => togglePanel("versiones")}
           >
             <History size={17} />
           </button>
@@ -958,28 +978,32 @@ show();
           type="button"
           className={`rec-btn-topbar ${recording ? "rec-btn-active" : ""}`}
           onClick={recording ? stopAndDownloadRecording : startRecording}
-          title={recording ? `Detener grabación (${recordFrames.length} frames)` : "Grabar sesión"}
+          title={recording ? t("grabar.detener", { n: recordFrames.length }) : t("grabar.titulo")}
         >
-          <Circle size={16} fill={recording ? "#d94b3d" : "transparent"} />
-          {recording ? `${recordFrames.length}` : "Grabar"}
+          <Circle size={16} fill={recording ? TOKENS.acentoProfundo : "transparent"} />
+          {recording ? `${recordFrames.length}` : t("grabar")}
         </button>
         <button
           type="button"
           className={`sala-btn-topbar ${salaCode ? "sala-btn-active" : ""}`}
           onClick={activarSala}
-          title={salaCode ? `Sala ${salaCode} activa` : "Abrir sala de clase"}
+          title={salaCode ? t("sala.activa", { n: salaCode }) : t("sala.abrir")}
         >
           <Users size={18} />
-          {salaCode ? salaCode : "Sala"}
+          {salaCode ? salaCode : t("sala")}
+        </button>
+        <button type="button" title={t("pdi.titulo")} aria-label={t("pdi.aria")} onClick={() => setPresentation(true)}>
+          <Maximize2 size={18} />
+          {t("pdi")}
         </button>
         <button
           type="button"
           className="primary"
           onClick={onShare}
-          title={isAuthenticated ? "Compartir board" : "Inicia sesión para compartir"}
+          title={isAuthenticated ? t("compartir.titulo") : t("compartir.sin")}
         >
           <Send size={18} />
-          Compartir
+          {t("compartir")}
         </button>
       </header>
 
@@ -987,7 +1011,6 @@ show();
       {salaCode && salaOpen && (
         <SalaPanel
           code={salaCode}
-          board={board}
           projectorToken={activeShares[0]?.token ?? shareToken}
           onClose={() => {
             void confirmDialog({
@@ -997,7 +1020,7 @@ show();
               danger: true
             }).then((accepted) => {
               if (accepted) cerrarSala();
-              else setSalaOpen(false);
+              else cerrarPanel("sala");
             });
           }}
         />
@@ -1006,8 +1029,8 @@ show();
       {libraryOpen && (
         <BoardLibrary
           boards={boards}
-          activeBoardId={board.id}
-          onOpen={(id) => { openBoard(id); setLibraryOpen(false); }}
+          activeBoardId={boardId}
+          onOpen={(id) => { openBoard(id); setPanelAbierto(null); }}
           onCreate={createBoard}
           onDuplicate={duplicateBoard}
           onDelete={deleteBoard}
@@ -1046,25 +1069,21 @@ show();
         onSelectProfile={selectClassroomProfile}
         onCreateFromProfile={createFromProfile}
         onCreateActivity={createFromActivity}
-        onPresent={() => setPresentation(true)}
         onImportAsset={() => assetInputRef.current?.click()}
-        onOpenResources={() => {
-          setResourcePickerOpen((open) => !open);
-          setLibraryOpen(false);
-        }}
+        onOpenResources={() => togglePanel("recursos")}
       />
 
       {resourcePickerOpen && (
         <ResourcePicker
-          onClose={() => setResourcePickerOpen(false)}
+          onClose={() => cerrarPanel("recursos")}
           onAdd={(resource) => {
             const element = createIframePreset(resource.url, resource.title);
-            addElementObject({
+            addElementEnVista({
               ...element,
               width: resource.kind === "pdf" ? 720 : 860,
               height: resource.kind === "pdf" ? 640 : 560
             });
-            setResourcePickerOpen(false);
+            cerrarPanel("recursos");
             void trackEvent({ type: "widget_added", widgetType: "iframe" });
           }}
         />
@@ -1072,8 +1091,8 @@ show();
 
       {versionsOpen && (
         <VersionHistory
-          boardId={board.id}
-          onClose={() => setVersionsOpen(false)}
+          boardId={boardId}
+          onClose={() => cerrarPanel("versiones")}
           onRestore={(restored) => {
             setBoard(restored);
             void saveBoardLocal(restored).then(refreshBoardList);
@@ -1088,18 +1107,31 @@ show();
         />
       )}
 
-      <main aria-label="Lienzo del tablero">
+      <main key="lienzo" aria-label={t("lienzo.main")}>
         <ErrorBoundary fallback={<div className="widget-error">Error en el canvas. Recarga la página.</div>}>
           <BoardCanvas captureRef={captureFnRef} />
         </ErrorBoundary>
         <ListaElementosAccesible />
       </main>
 
-      <Inspector />
+      {/* Solo con selección: sin ella era una columna de 300 px vacía que
+          le quitaba el 16 % de la pantalla al tablero. */}
+      {selectedId && <Inspector />}
       <GlobalInkToolbar />
+      <BarraFavoritos profile={activeProfile} />
+      <WidgetMaximizado />
 
       {/* Banner de modo anónimo — solo cuando no está logueado */}
-      {authState.status === "anonymous" && <AuthBanner />}
+      {authState.status === "anonymous" && <AuthBanner onEntrar={() => setEntrarAbierto(true)} />}
+      {entrarAbierto && (
+        <EntrarDialog
+          onClose={() => setEntrarAbierto(false)}
+          onEntrado={() => {
+            setEntrarAbierto(false);
+            void checkAuth().then(setAuthState);
+          }}
+        />
+      )}
 
       {shareUrl && (
         <div className="share-toast">

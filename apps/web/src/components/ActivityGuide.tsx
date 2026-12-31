@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Activity } from "@edumind-board/shared";
+import { Panel } from "./ui/Panel";
 
 export function ActivityGuide({
   activity,
@@ -15,16 +16,8 @@ export function ActivityGuide({
   const isLast = stepIndex === activity.steps.length - 1;
 
   return (
-    <aside className="activity-guide" aria-label="Actividad guiada">
-      <div className="activity-guide-header">
-        <span>
-          <strong>{activity.title}</strong>
-          <small>{activity.estimatedTimeMinutes} min · paso {stepIndex + 1}/{activity.steps.length}</small>
-        </span>
-        <button type="button" className="icon-only" title="Cerrar actividad" onClick={onClose}>
-          <X size={16} />
-        </button>
-      </div>
+    <Panel as="aside" className="activity-guide" titulo={activity.title} ariaLabel="Actividad guiada" onClose={onClose} cerrarLabel="Cerrar actividad"
+      subtitulo={`${activity.estimatedTimeMinutes} min · paso ${stepIndex + 1}/${activity.steps.length}`}>
 
       <div className="activity-guide-progress" aria-hidden="true">
         {activity.steps.map((item, index) => (
@@ -55,6 +48,6 @@ export function ActivityGuide({
           {isLast ? "Finalizar" : "Siguiente"}
         </button>
       </div>
-    </aside>
+    </Panel>
   );
 }

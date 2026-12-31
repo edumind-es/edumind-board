@@ -22,11 +22,13 @@ import {
   countByKind,
   exchangeUp,
   piecesValue,
+  removePiece,
   snapToGrid,
   splitDown,
   type PieceKind
 } from "../manipulatives/space3d";
 import { pieceMaterials } from "./blockMaterials";
+import { TOKENS } from "../lib/tokens";
 
 type Mates3dElement = Extract<BoardElement, { type: "mates3d" }>;
 
@@ -47,18 +49,25 @@ const CAMERA_PRESETS: Record<"iso" | "front" | "top", CameraPreset> = {
 
 // ── Pieza Base 10 arrastrable ────────────────────────────────────────────────
 
+// Menos de esto entre bajar y soltar el puntero es un toque, no un arrastre.
+// En una PDI el dedo siempre se mueve un poco.
+const UMBRAL_TOQUE_PX = 6;
+
 function DraggablePiece({
-  piece, editable, onMove, onCommit, controlsRef
+  piece, editable, selected, onMove, onCommit, onSelect, controlsRef
 }: {
   piece: Mates3dPiece;
   editable: boolean;
+  selected: boolean;
   onMove: (id: string, x: number, z: number) => void;
   onCommit: () => void;
+  onSelect: (id: string) => void;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }) {
   const [w, h, d] = PIECE_DIMENSIONS[piece.kind];
   const materials = useMemo(() => pieceMaterials(piece.kind), [piece.kind]);
   const draggingRef = useRef(false);
+  const inicioRef = useRef({ x: 0, y: 0 });
   const [hovered, setHovered] = useState(false);
 
   const planePoint = (ray: THREE.Ray) => {
@@ -73,6 +82,7 @@ function DraggablePiece({
     if (!editable) return;
     event.stopPropagation();
     draggingRef.current = true;
+    inicioRef.current = { x: event.clientX, y: event.clientY };
     if (controlsRef.current) controlsRef.current.enabled = false;
     (event.target as Element).setPointerCapture(event.pointerId);
   };
@@ -94,6 +104,10 @@ function DraggablePiece({
     event.stopPropagation();
     draggingRef.current = false;
     if (controlsRef.current) controlsRef.current.enabled = true;
+    // Un toque sin arrastre selecciona la pieza (para quitarla una a una).
+    const dx = event.clientX - inicioRef.current.x;
+    const dy = event.clientY - inicioRef.current.y;
+    if (Math.hypot(dx, dy) < UMBRAL_TOQUE_PX) onSelect(piece.id);
     onCommit();
   };
 
@@ -111,7 +125,9 @@ function DraggablePiece({
       onPointerOut={() => setHovered(false)}
     >
       <boxGeometry args={[w, h, d]} />
-      {hovered && <Edges color="#c45d3e" lineWidth={1.5} scale={1.002} />}
+      {selected
+        ? <Edges color={TOKENS.blanco} lineWidth={2.5} scale={1.004} />
+        : hovered && <Edges color={TOKENS.acento} lineWidth={1.5} scale={1.002} />}
     </mesh>
   );
 }
@@ -179,7 +195,7 @@ function SolidExplorer({ element }: { element: Mates3dElement }) {
       {showVertices && vertices.map((position, index) => (
         <mesh key={index} position={position}>
           <sphereGeometry args={[0.34, 16, 12]} />
-          <meshStandardMaterial color="#c45d3e" roughness={0.35} />
+          <meshStandardMaterial color={TOKENS.acento} roughness={0.35} />
         </mesh>
       ))}
     </group>
@@ -234,6 +250,13 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
   useEffect(() => { setPieces(element.data.pieces); }, [element.data.pieces]);
   useEffect(() => { setMode(element.data.mode); }, [element.data.mode]);
 
+  // Pieza seleccionada con un toque, para quitarla sola. Si desaparece (canje,
+  // vaciar, otro tablero) la selección se suelta.
+  const [seleccionada, setSeleccionada] = useState<string | null>(null);
+  useEffect(() => {
+    if (seleccionada && !pieces.some((piece) => piece.id === seleccionada)) setSeleccionada(null);
+  }, [pieces, seleccionada]);
+
   const commitPieces = useCallback((next: Mates3dPiece[]) => {
     setPieces(next);
     if (persist) updateElementData(element.id, { pieces: next });
@@ -259,6 +282,22 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
     if (persist) updateElementData(element.id, { cameraPosition: position, cameraTarget: target });
   }, [persist, updateElementData, element.id]);
 
+  const quitarSeleccionada = () => {
+    if (!seleccionada) return;
+    commitPieces(removePiece(pieces, seleccionada));
+    setSeleccionada(null);
+  };
+
+  // Supr o Retroceso con una pieza elegida la quita. Se detiene aquí: si
+  // subiera al atajo global del editor, borraría el widget entero.
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!editable || mode !== "base10" || !seleccionada) return;
+    if (event.key !== "Delete" && event.key !== "Backspace") return;
+    event.preventDefault();
+    event.stopPropagation();
+    quitarSeleccionada();
+  };
+
   const applyPreset = (preset: keyof typeof CAMERA_PRESETS) => {
     const controls = controlsRef.current;
     if (!controls) return;
@@ -282,9 +321,10 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
   ];
 
   return (
-    <div className="mates3d-scene" data-overlay-frame>
+    <div className="mates3d-scene" data-overlay-frame tabIndex={-1} onKeyDown={onKeyDown}>
       <Canvas
         shadows
+        onPointerMissed={() => setSeleccionada(null)}
         frameloop={autoRotate ? "always" : "demand"}
         dpr={[1, 1.75]}
         camera={{ position: element.data.cameraPosition, fov: 42, near: 0.5, far: 300 }}
@@ -315,6 +355,7 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
 
         {mode === "base10" && pieces.map((piece) => (
           <DraggablePiece key={piece.id} piece={piece} editable={editable}
+            selected={piece.id === seleccionada} onSelect={setSeleccionada}
             onMove={movePiece} onCommit={commitCurrent} controlsRef={controlsRef} />
         ))}
         {mode === "solids" && <SolidExplorer element={element} />}
@@ -348,7 +389,7 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
             ) : (
               <span>
                 C {facts.faces} · A {facts.edges} · V {facts.vertices}
-                {element.data.showCounts && ` · Euler: ${facts.faces}+${facts.vertices}−${facts.edges}=2 ✓`}
+                {element.data.showCounts && ` · Euler: ${facts.faces}+${facts.vertices}−${facts.edges}=2`}
               </span>
             )}
           </div>
@@ -384,6 +425,9 @@ export default function Mates3DScene({ element, liveControls, persist }: ScenePr
             <button type="button" disabled={counts.flat < 1} onClick={() => commitPieces(splitDown(pieces, "flat", newId))}>1C→10D</button>
             <button type="button" disabled={counts.cube < 1} onClick={() => commitPieces(splitDown(pieces, "cube", newId))}>1M→10C</button>
             <button type="button" disabled={pieces.length === 0} onClick={() => commitPieces(arrangePieces(pieces))}>Ordenar</button>
+            <button type="button" className="danger" disabled={!seleccionada}
+              title={seleccionada ? "Quitar la pieza seleccionada" : "Toca una pieza para elegirla y poder quitarla"}
+              onClick={quitarSeleccionada}>Quitar</button>
             <button type="button" className="danger" disabled={pieces.length === 0} onClick={() => commitPieces([])}>Vaciar</button>
           </div>
         </div>

@@ -2,6 +2,9 @@
 // Añadir aquí cuando una nueva app del ecosistema soporte el Board Plugin Protocol.
 
 import type { BoardElement } from "@edumind-board/shared";
+import type { LucideIcon } from "lucide-react";
+import { Bot, CircleHelp, Clapperboard, ClipboardList, Smartphone, Wind } from "lucide-react";
+import { TOKENS } from "./tokens";
 
 /** El id es el mismo que acepta el widget hub: una sola verdad, no dos listas. */
 export type HubAppId = Extract<BoardElement, { type: "hub" }>["data"]["appId"];
@@ -9,7 +12,7 @@ export type HubAppId = Extract<BoardElement, { type: "hub" }>["data"]["appId"];
 export type HubApp = {
   id: HubAppId;
   name: string;
-  emoji: string;
+  icono: LucideIcon;
   url: string;
   // URL para acceso anónimo (sin cuenta EDUmind). Si no existe, se usa url.
   // Las apps que soporten acceso guest deben exponer este endpoint.
@@ -25,10 +28,10 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "motion",
     name: "Motion",
-    emoji: "🎬",
+    icono: Clapperboard,
     url: "https://motion.edumind.es/",
     guestUrl: "https://motion.edumind.es/?guest=1",
-    color: "#2a7a6d",
+    color: TOKENS.acento2,
     bgColor: "#d4edda",
     description: "Stop motion educativo: captura, onion skin y exportación",
     pluginSupport: true
@@ -36,7 +39,7 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "pasos",
     name: "Pasos",
-    emoji: "📋",
+    icono: ClipboardList,
     url: "https://pasos.edumind.es/",
     guestUrl: "https://pasos.edumind.es/?guest=1",
     color: "#3a7fc1",
@@ -47,10 +50,10 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "quiz",
     name: "Quiz",
-    emoji: "❓",
+    icono: CircleHelp,
     url: "https://quiz.edumind.es/",
     guestUrl: "https://quiz.edumind.es/?guest=1",
-    color: "#c45d3e",
+    color: TOKENS.acento,
     bgColor: "#ffd6cc",
     description: "Preguntas interactivas en tiempo real",
     pluginSupport: true
@@ -58,7 +61,7 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "robotics",
     name: "Robótica",
-    emoji: "🤖",
+    icono: Bot,
     url: "https://robotics.edumind.es/",
     guestUrl: "https://robotics.edumind.es/?guest=1",
     color: "#7c3aed",
@@ -69,7 +72,7 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "miapp",
     name: "miapp",
-    emoji: "📱",
+    icono: Smartphone,
     url: "https://miapp.edumind.es/",
     color: "#059669",
     bgColor: "#d4edda",
@@ -79,7 +82,7 @@ export const HUB_APPS: HubApp[] = [
   {
     id: "breath",
     name: "Breath",
-    emoji: "🌬️",
+    icono: Wind,
     url: "https://breath.edumind.es/",
     guestUrl: "https://breath.edumind.es/?guest=1",
     color: "#6366f1",

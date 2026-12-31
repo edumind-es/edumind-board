@@ -1,6 +1,7 @@
 // Fracciones con modelos de barra, círculo y conjunto.
 import { Arc, Circle, Group, Line, Rect, Text } from "react-konva";
 import type { BoardElement } from "@edumind-board/shared";
+import { TOKENS } from "../../lib/tokens";
 
 function FractionBar({
   x, y, width, height, numerator, denominator, color
@@ -9,11 +10,11 @@ function FractionBar({
   const cellW = width / safeDen;
   return (
     <Group listening={false}>
-      <Rect x={x} y={y} width={width} height={height} fill="#ffffff" stroke="#172b2a" strokeWidth={1.4} cornerRadius={5} />
+      <Rect x={x} y={y} width={width} height={height} fill={TOKENS.blanco} stroke={TOKENS.tinta} strokeWidth={1.4} cornerRadius={5} />
       {Array.from({ length: safeDen }, (_, i) => (
         <Rect key={i} x={x + i * cellW} y={y} width={cellW} height={height}
           fill={i < numerator ? color : "transparent"} opacity={i < numerator ? 0.78 : 1}
-          stroke="#172b2a" strokeWidth={0.7} />
+          stroke={TOKENS.tinta} strokeWidth={0.7} />
       ))}
     </Group>
   );
@@ -31,11 +32,11 @@ function FractionCircle({
         return (
           <Arc key={i} x={x} y={y} innerRadius={0} outerRadius={radius}
             angle={angle} rotation={start}
-            fill={i < numerator ? color : "#ffffff"} stroke="#172b2a" strokeWidth={0.8}
+            fill={i < numerator ? color : TOKENS.blanco} stroke={TOKENS.tinta} strokeWidth={0.8}
             opacity={i < numerator ? 0.78 : 1} />
         );
       })}
-      <Circle x={x} y={y} radius={radius} stroke="#172b2a" strokeWidth={1.4} />
+      <Circle x={x} y={y} radius={radius} stroke={TOKENS.tinta} strokeWidth={1.4} />
     </Group>
   );
 }
@@ -52,8 +53,8 @@ function FractionSet({
           x={x + (i % cols) * (size + 8) + size / 2}
           y={y + Math.floor(i / cols) * (size + 8) + size / 2}
           radius={size / 2}
-          fill={i < numerator ? color : "#ffffff"}
-          stroke="#172b2a"
+          fill={i < numerator ? color : TOKENS.blanco}
+          stroke={TOKENS.tinta}
           strokeWidth={1.2}
           opacity={i < numerator ? 0.82 : 1} />
       ))}
@@ -85,18 +86,18 @@ export function FractionWidget({ element }: { element: Extract<BoardElement, { t
 
   return (
     <>
-      <Rect width={width} height={height} fill="#ffffff" stroke="#d7e0e7" strokeWidth={1.4} cornerRadius={8} />
+      <Rect width={width} height={height} fill={TOKENS.blanco} stroke={TOKENS.linea} strokeWidth={1.4} cornerRadius={8} />
       <Rect width={width} height={5} fill={color} cornerRadius={8} />
       {showLabels && (
         <>
-          <Text text="Fracciones" x={pad} y={pad} width={160} fill="#172b2a" fontSize={18} fontStyle="bold" />
+          <Text text="Fracciones" x={pad} y={pad} width={160} fill={TOKENS.tinta} fontSize={18} fontStyle="bold" />
           <Text text={`${safeNum}/${denominator}`} x={width - pad - 180} y={pad - 4} width={180} align="right" fill={color} fontSize={34} fontStyle="bold" />
         </>
       )}
       {renderModel(visualY, safeNum, denominator)}
       {showCompare && (
         <>
-          <Line points={[pad, visualY + laneH + 8, width - pad, visualY + laneH + 8]} stroke="#d7e0e7" strokeWidth={1} />
+          <Line points={[pad, visualY + laneH + 8, width - pad, visualY + laneH + 8]} stroke={TOKENS.linea} strokeWidth={1} />
           <Text text={`${safeCompareNum}/${compareDenominator}`} x={width - pad - 160} y={visualY + laneH + 18} width={160} align="right" fill="#0f8f83" fontSize={22} fontStyle="bold" />
           {renderModel(visualY + laneH + 26, safeCompareNum, compareDenominator, true)}
         </>

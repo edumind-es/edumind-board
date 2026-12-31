@@ -77,8 +77,8 @@ export function DrawingWidget({
         onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} />
       {/* Indicador de modo en esquina */}
       {liveControls && (
-        <Text text={element.data.drawMode ? "✏" : "↕"}
-          x={element.width - 20} y={4} fontSize={13} fill="#a8a49c" />
+        <Text text={element.data.drawMode ? "dibujo" : "mover"}
+          x={element.width - 50} y={4} width={46} align="right" fontSize={11} fill="#a8a49c" />
       )}
     </>
   );

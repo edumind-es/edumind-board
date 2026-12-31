@@ -56,10 +56,12 @@ npm run dev                   # API + web a la vez
 `EDUMIND_DEV_API_PORT` y `EDUMIND_DEV_WEB_PORT`). Vite hace de proxy de `/api`
 hacia la API, así que el navegador trabaja contra un solo origen.
 
-**Antes de nada, revisa `.env.example` entero.** Dos variables tienen valores
-por defecto que sólo valen en el servidor de EDUmind y dejarán funciones
-vacías sin decirte por qué: `EDUMIND_RESOURCES_ROOT` (recursos educativos) y
-`EDUMIND_MUSICA_ROOT` (música de aula).
+**Antes de nada, revisa `.env.example` entero.** Dos variables apuntan por
+defecto a carpetas que en una instalación nueva no existen y dejarán funciones
+vacías sin decirte por qué: `EDUMIND_RESOURCES_ROOT` (recursos educativos, por
+defecto `./data/recursos`) y `EDUMIND_MUSICA_ROOT` (música de aula). Si tus
+recursos embeben páginas de un dominio propio, añádelo en
+`EDUMIND_RESOURCES_FRAME_SRC_EXTRA`.
 
 ### Música de aula
 
@@ -96,7 +98,7 @@ Monorepo con tres paquetes: `apps/web` (PWA, React + Konva), `apps/api`
 | Añadir una actividad guiada | `apps/web/src/activities/catalog.ts` (`ACTIVITY_BLUEPRINTS`); `npm --workspace @edumind-board/web run check:activities` la valida |
 | Añadir una app al hub o un dominio embebible | `apps/web/src/lib/hubApps.ts`; lista blanca en `packages/shared/src/schemas.ts` (y el `frame-src` de tu CSP) |
 | Cambiar los textos de los dictados o los niveles de voz | `apps/web/src/lib/dictados.ts`, `apps/web/src/lib/nivelesVoz.ts` |
-| Cambiar colores y tipografía | Tokens en `apps/web/public/vendor/lamina-v1.css` y `apps/web/src/styles.css` (temas `.theme-*`) |
+| Cambiar colores y tipografía | Tokens en `apps/web/src/vendor/lamina-v1.css` y `apps/web/src/styles.css` (temas `.theme-*`) |
 | Traducir | Los textos están en los propios componentes y en los ficheros anteriores; no hay capa i18n todavía |
 
 Compilar: `npm run build` (antes, `npm --workspace @edumind-board/shared run build`).

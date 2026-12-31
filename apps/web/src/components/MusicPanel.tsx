@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Music2, X } from "lucide-react";
+import { ExternalLink, Music2 } from "lucide-react";
 import { isAllowedEmbedUrl } from "@edumind-board/shared";
 import {
   WORK_MODES,
@@ -15,7 +15,8 @@ import {
   urlSegunFuente,
   type FuenteMusica
 } from "../lib/music";
-import { toast } from "./ui/feedback";
+import { promptDialog, toast } from "./ui/feedback";
+import { Panel } from "./ui/Panel";
 
 // Panel de música por modo de trabajo: un slider recorre los modos (individual,
 // grupal, expositivo…) y cada uno propone una playlist instrumental adecuada.
@@ -47,11 +48,13 @@ export function MusicPanel({
     force((n) => n + 1);
   }
 
-  function pedirEnlaceSoundcloud() {
-    const url = window.prompt(
-      `Pega un set o playlist de SoundCloud para «${mode.label}»`,
-      getSoundcloudUrl(mode.id) ?? "https://soundcloud.com/"
-    );
+  async function pedirEnlaceSoundcloud() {
+    const url = await promptDialog({
+      title: "SoundCloud",
+      message: `Pega un set o lista de SoundCloud para «${mode.label}»`,
+      defaultValue: getSoundcloudUrl(mode.id) ?? "https://soundcloud.com/",
+      confirmLabel: "Usar"
+    });
     if (!url) return;
     if (!isAllowedEmbedUrl(toMusicEmbedUrl(url))) {
       toast("No pude reconocer ese enlace de SoundCloud.", "error");
@@ -95,11 +98,13 @@ export function MusicPanel({
     onClose();
   }
 
-  function useMyLink() {
-    const url = window.prompt(
-      `Pega una playlist para «${mode.label}» (SoundCloud o YouTube)`,
-      "https://"
-    );
+  async function useMyLink() {
+    const url = await promptDialog({
+      title: "Mi enlace",
+      message: `Pega una lista para «${mode.label}» (SoundCloud o YouTube)`,
+      defaultValue: "https://",
+      confirmLabel: "Usar"
+    });
     if (!url) return;
     if (!isAllowedEmbedUrl(toMusicEmbedUrl(url))) {
       toast("No pude reconocer ese enlace. Usa SoundCloud o YouTube públicos.", "error");
@@ -117,11 +122,7 @@ export function MusicPanel({
   }
 
   return (
-    <div className="tool-palette music-panel" role="dialog" aria-label="Música por modo de trabajo">
-      <div className="music-header">
-        <div className="tool-palette-title"><Music2 size={16} /> Música</div>
-        <button type="button" className="icon-only" aria-label="Cerrar" onClick={onClose}><X size={16} /></button>
-      </div>
+    <Panel className="tool-palette music-panel" titulo="Música" ariaLabel="Música por modo de trabajo" icono={Music2} onClose={onClose}>
       <p className="music-sub">Elige el modo de trabajo; suena instrumental adecuada a la tarea.</p>
 
       <input
@@ -171,7 +172,7 @@ export function MusicPanel({
         <div className="music-mode-label">{mode.label}</div>
         <div className="music-mode-desc">{mode.description}</div>
         <div className="music-playlist">
-          <span className="music-playlist-name">♪ {playlistName}</span>
+          <span className="music-playlist-name"><Music2 size={14} aria-hidden="true" /> {playlistName}</span>
           {urlPublica && (
             <a className="music-open" href={urlPublica} target="_blank" rel="noopener noreferrer">
               Ver <ExternalLink size={12} />
@@ -218,6 +219,6 @@ export function MusicPanel({
           </p>
         </div>
       )}
-    </div>
+    </Panel>
   );
 }

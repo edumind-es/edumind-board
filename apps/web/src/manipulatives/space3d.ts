@@ -172,6 +172,16 @@ export function splitDown(pieces: Mates3dPiece[], kind: PieceKind, makeId: () =>
   return [...pieces.filter((piece) => piece.id !== source.id), ...children].slice(-200);
 }
 
+/**
+ * Quita una sola pieza por su id. Es la operación «me he pasado añadiendo» o
+ * «esta sobra»: a diferencia de «Vaciar», no toca el resto. Un id que no
+ * existe deja el array tal cual (misma referencia), para no disparar guardados.
+ */
+export function removePiece(pieces: Mates3dPiece[], id: string): Mates3dPiece[] {
+  if (!pieces.some((piece) => piece.id === id)) return pieces;
+  return pieces.filter((piece) => piece.id !== id);
+}
+
 /** Ordena todas las piezas por familias en franjas paralelas. */
 export function arrangePieces(pieces: Mates3dPiece[]): Mates3dPiece[] {
   const arranged: Mates3dPiece[] = [];

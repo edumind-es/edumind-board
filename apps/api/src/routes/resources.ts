@@ -11,6 +11,7 @@ import {
   arasaacCacheTtlHours,
   resourcesCatalogUrl,
   resourcesFrameAncestors,
+  resourcesFrameSrcExtra,
   resourcesRoot,
   secureCookies
 } from "../env.js";
@@ -359,7 +360,10 @@ const resourceEmbedCsp = [
   "font-src 'self' data: https:",
   "connect-src 'self' https://edumind.es https://*.edumind.es",
   "media-src 'self' data: blob: https:",
-  "frame-src 'self' https://*.edumind.es https://*.losmundosedufis.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com"
+  // Los origenes propios de cada instalacion van en EDUMIND_RESOURCES_FRAME_SRC_EXTRA.
+  ["frame-src 'self' https://*.edumind.es https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com", resourcesFrameSrcExtra]
+    .filter(Boolean)
+    .join(" ")
 ].join("; ");
 
 export async function resourceRoutes(app: FastifyInstance) {

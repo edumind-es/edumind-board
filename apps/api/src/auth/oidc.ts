@@ -76,7 +76,11 @@ export function codeChallenge(verifier: string) {
   return createHash("sha256").update(verifier).digest("base64url");
 }
 
-export async function verifyIdToken(idToken: string, metadata: Record<string, string>, expectedNonce: string) {
+/**
+ * `expectedNonce` es null solo en la entrada con el móvil: el flujo de
+ * dispositivo no lleva nonce y el código solo lo cobra este backend con su secreto.
+ */
+export async function verifyIdToken(idToken: string, metadata: Record<string, string>, expectedNonce: string | null) {
   const parts = idToken.split(".");
   if (parts.length !== 3) {
     const error = new Error("OIDC id_token has invalid format");
@@ -135,7 +139,7 @@ export async function verifyIdToken(idToken: string, metadata: Record<string, st
     (error as Error & { statusCode?: number }).statusCode = 401;
     throw error;
   }
-  if (claims.nonce !== expectedNonce) {
+  if (expectedNonce !== null && claims.nonce !== expectedNonce) {
     const error = new Error("OIDC nonce mismatch");
     (error as Error & { statusCode?: number }).statusCode = 401;
     throw error;
@@ -189,4 +193,48 @@ export function persistAuthUser(user: ClaimsAuthUser) {
     timestamp,
     timestamp
   );
+}
+
+// --- Sesiones OIDC: el id_token vive en la base, no en la cookie ---------
+//
+// Solo lo usa el `id_token_hint` del logout. Guardarlo en la cookie hinchaba
+// la cabecera del callback hasta hacer que nginx respondiera 502 (migracion
+// v3). La cookie lleva ahora un `sid` opaco que apunta a esta fila.
+
+/** Guarda el id_token de una sesion recien creada. */
+export function guardarSesionOidc(sid: string, userId: string, idToken: string, duracionSegundos: number) {
+  const creado = new Date();
+  const caduca = new Date(creado.getTime() + duracionSegundos * 1000);
+  db.prepare(
+    `INSERT INTO oidc_sessions (sid, user_id, id_token, created_at, expires_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(sid) DO UPDATE SET
+       user_id = excluded.user_id,
+       id_token = excluded.id_token,
+       created_at = excluded.created_at,
+       expires_at = excluded.expires_at`
+  ).run(sid, userId, idToken, creado.toISOString(), caduca.toISOString());
+}
+
+/** Devuelve el id_token de una sesion viva, o null si no la hay o caduco. */
+export function leerIdTokenDeSesion(sid: string | undefined): string | null {
+  if (!sid) return null;
+  const fila = db
+    .prepare(`SELECT id_token FROM oidc_sessions WHERE sid = ? AND expires_at > ?`)
+    .get(sid, nowIso()) as { id_token?: string } | undefined;
+  return fila?.id_token ?? null;
+}
+
+/** Borra la sesion en el logout. Es idempotente a proposito. */
+export function borrarSesionOidc(sid: string | undefined) {
+  if (!sid) return;
+  db.prepare(`DELETE FROM oidc_sessions WHERE sid = ?`).run(sid);
+}
+
+/**
+ * Tira las filas caducadas. Se llama al crear sesion: son unas pocas filas y
+ * asi la tabla no necesita ni cron ni tarea aparte.
+ */
+export function purgarSesionesOidcCaducadas() {
+  db.prepare(`DELETE FROM oidc_sessions WHERE expires_at <= ?`).run(nowIso());
 }

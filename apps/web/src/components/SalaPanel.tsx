@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader, RefreshCw, Users, X } from "lucide-react";
-import type { BoardDocument } from "@edumind-board/shared";
+import { Loader, RefreshCw, Users } from "lucide-react";
 import { apiBaseUrl } from "../lib/api";
+import type { BoardDocument } from "@edumind-board/shared";
 import { useBoardStore } from "../lib/store";
+import { Panel } from "./ui/Panel";
 
 type SalaResponse = {
   id: string;
@@ -31,12 +32,13 @@ function relativeTime(iso: string): string {
 
 type Props = {
   code: string;
-  board: BoardDocument | null;
   projectorToken?: string | null;
   onClose: () => void;
 };
 
-export function SalaPanel({ code, board, projectorToken, onClose }: Props) {
+export function SalaPanel({ code, projectorToken, onClose }: Props) {
+  // El panel es quien manda el tablero al alumnado: necesita cada cambio.
+  const board = useBoardStore((s) => s.board);
   const [responses, setResponses] = useState<SalaResponse[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -125,19 +127,8 @@ export function SalaPanel({ code, board, projectorToken, onClose }: Props) {
   ).length;
 
   return (
-    <div className="sala-panel">
-      <div className="sala-panel-header">
-        <div className="sala-header-left">
-          <Users size={16} />
-          <span>Sala activa</span>
-          {connectedCount > 0 && (
-            <span className="sala-badge">{connectedCount}</span>
-          )}
-        </div>
-        <button type="button" className="icon-only" title="Cerrar sala" onClick={onClose}>
-          <X size={16} />
-        </button>
-      </div>
+    <Panel className="sala-panel" titulo="Sala activa" icono={Users} onClose={onClose} cerrarLabel="Cerrar sala"
+      extraCabecera={connectedCount > 0 ? <span className="sala-badge">{connectedCount}</span> : undefined}>
 
       {/* Código grande */}
       <div className="sala-code-block">
@@ -210,6 +201,6 @@ export function SalaPanel({ code, board, projectorToken, onClose }: Props) {
           <small>Publica y comparte el board para activar la vista proyector.</small>
         )}
       </div>
-    </div>
+    </Panel>
   );
 }

@@ -11,15 +11,12 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+// tsc deja los imports relativos sin extension y node (ESM) exige el .js.
+// Antes se parcheaban uno a uno y cada import nuevo (tokens, en la Fase 2)
+// rompia el despliegue en silencio hasta el dia de desplegar.
 async function patchRelativeEsmImports(filePath) {
   const source = await readFile(filePath, "utf8");
-  await writeFile(
-    filePath,
-    source
-      .replaceAll('from "../lib/ids"', 'from "../lib/ids.js"')
-      .replaceAll('from "../lib/templates"', 'from "../lib/templates.js"')
-      .replaceAll('from "./ids"', 'from "./ids.js"')
-  );
+  await writeFile(filePath, source.replace(/from "(\.{1,2}\/[^"]+?)(\.js)?"/g, 'from "$1.js"'));
 }
 
 try {
@@ -37,6 +34,7 @@ try {
   const result = spawnSync(tsc, [
     "apps/web/src/activities/catalog.ts",
     "apps/web/src/lib/templates.ts",
+    "apps/web/src/lib/tokens.ts",
     "apps/web/src/lib/ids.ts",
     "--target", "ES2022",
     "--module", "ESNext",
@@ -51,6 +49,7 @@ try {
 
   await patchRelativeEsmImports(path.join(outDir, "activities", "catalog.js"));
   await patchRelativeEsmImports(path.join(outDir, "lib", "templates.js"));
+  await patchRelativeEsmImports(path.join(outDir, "lib", "tokens.js"));
 
   const activities = await import(pathToFileURL(path.join(outDir, "activities", "catalog.js")).href);
   const templates = await import(pathToFileURL(path.join(outDir, "lib", "templates.js")).href);

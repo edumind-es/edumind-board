@@ -11,6 +11,8 @@ import { Music2, Pause, Play, SkipForward } from "lucide-react";
 
 import { apiBaseUrl } from "../lib/api";
 import { cargarCatalogoMusica, type PistaMusica } from "../lib/musicaCatalogo";
+import { useVolumenMusica } from "../lib/volumenMusica";
+import { ControlVolumen } from "./MandoSoundcloud";
 
 export function ReproductorMusica({
     modeId,
@@ -47,6 +49,13 @@ export function ReproductorMusica({
     }, [modeId, pistaInicial]);
 
     const pista = pistas?.[indice];
+
+    // Sin esto la música sólo se podía bajar desde el volumen de la pizarra
+    // entera, que también baja el vídeo o el temporizador.
+    const [volumen, setVolumen] = useVolumenMusica();
+    useEffect(() => {
+        if (audioRef.current) audioRef.current.volume = volumen / 100;
+    }, [volumen, pista?.id]);
 
     // Cambiar de pista sólo cambia el `src`: el navegador carga el audio nuevo
     // pero NO lo arranca. Sin esto, la lista se paraba al acabar la primera.
@@ -121,6 +130,7 @@ export function ReproductorMusica({
                     <SkipForward size={18} />
                 </button>
                 <span className="musica-posicion">{indice + 1}/{pistas.length}</span>
+                <ControlVolumen volumen={volumen} onChange={setVolumen} />
             </div>
 
             {/* La atribución es obligatoria por la licencia CC BY, no un extra. */}
