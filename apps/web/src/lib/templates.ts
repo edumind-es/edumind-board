@@ -451,8 +451,10 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     // La idea de «escritorio de herramientas de aula a un toque» viene de
     // jjdeharo/escritorio (Juan José de Haro, sobre la propuesta original
     // «Escritorio Interactivo para el Aula» de María Teresa González,
-    // CC BY-SA 4.0, https://github.com/jjdeharo/escritorio). Se toma el
-    // enfoque, no el código ni los recursos; detalle en NOTICE y CREDITS.md.
+    // CC BY-SA 4.0; hoy en
+    // https://github.com/escritorio-digital/escritorio-digital.github.io).
+    // Se toma el enfoque, no el código ni los recursos; detalle en NOTICE y
+    // CREDITS.md.
     id: "escritorio-docente",
     name: "Escritorio docente",
     description: "Herramientas de aula a un toque y las apps EDUmind como tarjetas.",
