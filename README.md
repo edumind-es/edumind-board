@@ -169,7 +169,9 @@ single board-style workspace.
 This template is inspired by the educational desktop approach of
 `jjdeharo/escritorio`:
 
-- Repository: <https://github.com/jjdeharo/escritorio>
+- Repository: <https://github.com/escritorio-digital/escritorio-digital.github.io>
+  (it was published as `jjdeharo/escritorio` when it was reviewed; the project
+  has since moved to the `escritorio-digital` organization)
 - Reviewed commit: `9c939e8c6bb2105a4e54ad4a21ffeb4ebd189523`
 - Author credited by the repository: Juan Jose de Haro
 - The upstream README credits the original "Escritorio Interactivo para el Aula"
