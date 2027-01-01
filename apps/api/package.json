@@ -15,18 +15,18 @@
   },
   "dependencies": {
     "@edumind-board/shared": "*",
-    "@fastify/cors": "^11.2.0",
-    "@fastify/helmet": "^13.0.2",
-    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.1",
     "better-sqlite3": "^13.2.0",
-    "fastify": "^5.8.5",
+    "fastify": "^5.12.10",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^26.6.11",
-    "tsx": "^4.19.1",
-    "typescript": "^7.0.2",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "license": "(AGPL-3.0-or-later OR EUPL-1.2)"
