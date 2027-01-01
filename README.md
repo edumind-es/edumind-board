@@ -34,7 +34,7 @@ Los nombres y los datos de las capturas son inventados. Los pictogramas son de S
 
 ## Antes de usarlo en clase
 
-Prueba el tablero en la pizarra del aula. En una pantalla pequeña, la barra de arriba no cabe entera y hay que deslizarla para llegar a «PDI», el botón de proyectar.
+Prueba el tablero en la pizarra del aula. En una pantalla pequeña, los botones de arriba salen solo con su icono; «PDI», el de las cuatro flechas, sirve para proyectar.
 
 El medidor de voz pide permiso para usar el micrófono. Da una idea del volumen: no es un aparato de medida.
 
