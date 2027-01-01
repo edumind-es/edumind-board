@@ -1,47 +1,95 @@
 # EDUmind Board
 
-Pizarra de aula **local-first**: se preparan tableros, se proyectan en clase y se comparten en modo solo lectura. PWA, funciona sin conexión.
+[![EDUmind Board. La clase entera, en una pizarra.](docs/capturas/portada.jpg)](https://board.edumind.es)
 
-> Los tableros y lo que se escribe en clase viven en el dispositivo del docente. El servidor guarda lo mínimo para sincronizar y compartir.
+Una pizarra para proyectar en clase, con temporizador, ruleta, marcador, dados y semáforo.
+Es gratis, se abre en el navegador y no hace falta cuenta para usarla.
 
-Este repositorio es una *release saneada* para revisión de código, reutilización educativa y auditoría: no incluye secretos de producción, configuración de despliegue, guías internas de operación, copias de seguridad, bases de datos SQLite ni contenido subido por nadie.
+**[Abrir Board](https://board.edumind.es)** · [Tus datos](#dónde-están-los-datos) · [Escribir a Luis](mailto:contacto@edumind.es)
 
-## Qué hace, qué guarda y con qué se comunica
+## Toca la rueda y sale un nombre
 
-**Qué hace.** El docente compone tableros con widgets (notas, temporizador,
-semáforo, dados, Base 10, fracciones, dictados, mapa mental, medidor de ruido,
-pictogramas ARASAAC, apps EDUmind y recursos embebidos), los proyecta en clase y,
-si quiere, los sincroniza con cuenta, los comparte por enlace de solo lectura o
-abre una «sala de clase» en la que el alumnado ve el tablero y responde con
-emojis o levantando la mano.
+![Se pone en marcha el temporizador, cambia el semáforo, gira la ruleta y se suman dos puntos a un equipo](docs/capturas/tocar-la-pizarra.gif)
 
-**Qué guarda.**
+Todo se maneja tocando la pizarra: arranca el tiempo, cambia el semáforo, gira la ruleta y suma puntos.
+En la imagen va acelerado.
 
-- En el navegador del docente (IndexedDB): los tableros, la tinta, las capturas
-  y los archivos PDF/imagen locales. Sin cuenta, nada sale del dispositivo.
-- En el servidor, solo si se usan esas funciones: la identidad del docente que
-  envía el SSO, sus tableros y versiones sincronizados, los enlaces compartidos,
-  y la sala de clase (código, tablero proyectado y respuestas del alumnado con un
-  alias opcional, **que se borran a las 24 h**).
+## Así es por dentro
 
-**Con qué se comunica.** Con su propia API; con `auth.edumind.es` solo al pulsar
-«Entrar»; con `api.arasaac.org` al buscar pictogramas; con `edumind.es` para el
-catálogo de recursos; y con lo que el docente embeba (apps EDUmind, PhET,
-YouTube, SoundCloud, nubes). **Ojo:** la plantilla por defecto «Escritorio
-docente» embebe Pasos, Motion y Recursos de EDUmind en iframes, y cada app
-embebida carga sus propios recursos en el navegador de quien vea el tablero.
+| | |
+|---|---|
+| [![Pizarra con temporizador, semáforo, ruleta, dados y marcador](docs/capturas/pizarra-de-clase.png)](docs/capturas/pizarra-de-clase.png)<br>**Al proyectar, sin menús**<br>Solo queda lo que la clase necesita. | [![Panel con herramientas de aula como la ruleta, los grupos y el metrónomo](docs/capturas/preparar.png)](docs/capturas/preparar.png)<br>**La preparas antes**<br>Pones cada pieza donde quieras y del tamaño que quieras. |
+| [![Multiplicación de 24 por 13 con su rectángulo partido en cuatro](docs/capturas/multiplicar-paso-a-paso.png)](docs/capturas/multiplicar-paso-a-paso.png)<br>**Cálculo paso a paso**<br>Cada paso enseña de dónde sale el resultado. | [![Medidor de voz con seis niveles, de silencio a patio](docs/capturas/nivel-de-voz.png)](docs/capturas/nivel-de-voz.png)<br>**El volumen de la clase**<br>Tú marcas el límite. El micrófono mide, pero no graba. |
+| [![Tres pictogramas: lavar las manos, comer y jugar](docs/capturas/pictogramas.png)](docs/capturas/pictogramas.png)<br>**Instrucciones con dibujos**<br>Para quien aún no lee, o lee otro idioma. | [![Lista de plantillas de matemáticas, calma y trabajo en grupo](docs/capturas/plantillas.png)](docs/capturas/plantillas.png)<br>**Plantillas para empezar**<br>Abres una y la cambias a tu gusto. |
 
-Sin analítica externa. Todo el detalle, tabla por tabla y con plazos, en
-[PRIVACIDAD.md](PRIVACIDAD.md).
+Los nombres y los datos de las capturas son inventados. Los pictogramas son de Sergio Palao para ARASAAC, del Gobierno de Aragón, con licencia CC BY-NC-SA.
 
-## Requisitos
+## Qué más hace
+
+- **Funciona sin internet** después de abrirla una vez con conexión. Los pictogramas y las webs que añadas sí la necesitan.
+- **Dictados, base 10, fracciones y figuras en 3D** para tocar y mover.
+- **Escribe y dibuja encima,** o añade un PDF y una imagen.
+- **Guarda el tablero en un archivo** y ábrelo en otro ordenador.
+- **Con cuenta EDUmind,** comparte un tablero o abre una sala en la que el alumnado responde desde su dispositivo.
+
+## Antes de usarlo en clase
+
+Prueba el tablero en la pizarra del aula. En una pantalla pequeña, los botones de arriba salen solo con su icono; «PDI», el de las cuatro flechas, sirve para proyectar.
+
+El medidor de voz pide permiso para usar el micrófono. Da una idea del volumen: no es un aparato de medida.
+
+Empieza con tres piezas: temporizador, semáforo y ruleta. Ya tendrás tiempo de añadir más.
+
+## Dónde están los datos
+
+- **Sin cuenta,** los tableros se quedan en el navegador de ese aparato, también la lista de clase. Si borras los datos del navegador, se pierden. Guarda una copia en un archivo.
+- **Con cuenta,** los tableros que sincronizas se guardan en el servidor de EDUmind.
+- **En una sala de clase,** el alumnado puede poner un alias. Sus respuestas se borran a las 24 horas.
+
+El riesgo está en dos sitios. El primero, el ordenador compartido: quien lo use después puede abrir tus tableros. El segundo, la lista de clase: pon solo nombres de pila o números, sobre todo si vas a compartir el tablero.
+
+No hay estadísticas de uso externas ni anuncios. Si añades al tablero otra web, como YouTube, esa web aplica sus normas. El detalle está en [Privacidad](PRIVACIDAD.md).
+
+## ¿Qué necesitas?
+
+| Tu caso | Ve aquí |
+|---|---|
+| Quiero probarlo ahora | [Abre Board](https://board.edumind.es): ya trae un tablero de ejemplo |
+| No sé por dónde empezar | Pulsa el botón de los libros, arriba a la izquierda, y elige «Plantillas» |
+| Quiero llevarlo a otro ordenador | Guarda el tablero en un archivo y ábrelo allí |
+| Algo falla o no se entiende | [Cuéntalo aquí](https://github.com/edumind-es/edumind-board/issues), sin datos del alumnado |
+
+## ¿Puedo usarla en mi clase?
+
+Sí. Es gratis y no tienes que pedir permiso. Úsala con tu alumnado y compártela con tu claustro y con quien quieras.
+
+**¿Puedo adaptarla?** También. Si publicas tu versión, mantén la misma licencia libre y cita el original.
+
+**¿Y el logo de EDUmind?** Déjalo tal cual. Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso ni deber nada. Si la modificas y publicas tu versión, ponle [otro nombre y otro logo](TRADEMARKS.md), para que se sepa que es tuya. Si quieres vender algo con la marca EDUmind, escríbeme antes.
+
+Los pictogramas de ARASAAC no permiten uso comercial. La música es de Kevin MacLeod, con licencia CC BY 4.0. El resto del material ajeno está en [Créditos](CREDITS.md).
+
+EDUmind Board es un proyecto personal, no un producto oficial de ninguna administración.
+
+**EDUmind® · Luis Vilela Acuña**
+
+<sub>[Software libre](LICENSE): AGPL-3.0 o posterior, o EUPL-1.2, a tu elección. EDUmind® es marca registrada; puedes compartir gratis la app original con su nombre y su logo.</sub>
+
+<details>
+<summary><b>Para quien programa</b></summary>
+
+Versión 0.1.1 · [Cambios](CHANGELOG.md) · [Decisiones](DECISIONES.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Privacidad](PRIVACIDAD.md) · [Créditos](CREDITS.md) · [Qué incluye este repositorio](OPEN_SOURCE_RELEASE.md) · [Colaborar](CONTRIBUTING.md) · [Conducta](CODE_OF_CONDUCT.md) · [Seguridad](SECURITY.md)
+
+Este repositorio es una versión preparada para publicar: no lleva claves, configuración de despliegue, bases de datos ni contenido subido por nadie.
+
+### Requisitos
 
 - **Node.js 22** o superior. Es la versión que corre en producción y contra la
   que valida el CI; con Node 20 las pruebas de componentes no arrancan.
 - npm 10+ (viene con Node 22).
 - No hace falta ninguna base de datos externa: usa SQLite en un fichero.
 
-## Puesta en marcha
+### Puesta en marcha
 
 ```bash
 npm install
@@ -63,7 +111,7 @@ defecto `./data/recursos`) y `EDUMIND_MUSICA_ROOT` (música de aula). Si tus
 recursos embeben páginas de un dominio propio, añádelo en
 `EDUMIND_RESOURCES_FRAME_SRC_EXTRA`.
 
-### Música de aula
+#### Música de aula
 
 Las pistas no vienen en el repositorio: pesan ~176 MB. Se descargan de su
 origen con
@@ -78,7 +126,7 @@ pantalla; no la quites, es la condición de uso. Sin ejecutar ese paso la
 aplicación funciona igual: el panel de música avisa de que no hay nada
 instalado.
 
-## Despliegue
+### Despliegue
 
 El despliegue de producción no se publica: compila cada paquete en una versión
 nueva y mueve un enlace simbólico de golpe, con vuelta atrás si la verificación
@@ -86,7 +134,7 @@ falla. Para desplegar tu propia instancia basta con servir `apps/web/dist` como
 estático y correr `apps/api` detrás de un proxy inverso, con la variable
 `DATABASE_PATH` apuntando a un fichero SQLite con permisos de escritura.
 
-## Cómo modificarlo
+### Cómo modificarlo
 
 Monorepo con tres paquetes: `apps/web` (PWA, React + Konva), `apps/api`
 (Fastify + SQLite) y `packages/shared` (esquemas Zod que comparten ambos).
@@ -112,11 +160,7 @@ Pruebas: `npm test` (Vitest, API y web) y los `check:*` de `package.json`.
 - Sin pictogramas ARASAAC: quita `pictos` de `registry.ts`.
 - Sin apps EDUmind embebidas: elige otra plantilla inicial o vacía `HUB_APPS`.
 
-## Alcance de la release
-
-Qué incluye y qué se deja fuera: [OPEN_SOURCE_RELEASE.md](OPEN_SOURCE_RELEASE.md).
-
-## Inspiración: Escritorio docente
+### Inspiración: Escritorio docente
 
 EDUmind Board includes a "Escritorio docente" board template that packages
 EDUmind apps, classroom resources, timers and visual classroom state into a
@@ -141,19 +185,13 @@ copied into this repository by this template. If future changes reuse upstream
 code or assets directly, preserve the corresponding `CC BY-SA 4.0` attribution
 and share-alike obligations in the affected files and release materials.
 
-## Colaborar
-
-Se puede colaborar **sin programar**: contar cómo te ha ido en clase, reportar un fallo, revisar los textos o traducir. Todo el proyecto está en español. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y el [código de conducta](CODE_OF_CONDUCT.md).
-
-¿Un fallo de seguridad? No abras un issue público: ver [SECURITY.md](SECURITY.md).
-
-## Hecho con IA
+### Hecho con IA
 
 Este recurso se ha desarrollado con *vibe coding* con asistencia de IA (Claude
 Code y ChatGPT), siguiendo la [política de IA de EDUmind](https://edumind.es/es/legal/ia).
 Lo que ha comprobado el autor:
 
-- Las pruebas automáticas: 274 pruebas con Vitest (34 del API, 240 de la web),
+- Las pruebas automáticas: 464 pruebas con Vitest (41 del API, 423 de la web),
   más los `check:*` de dominio (actividades, Base 10, geometría, 3D, dictados,
   contratos de producción, arranque sin motor 3D) y el smoke de la PWA, todo en
   el CI de GitHub en cada PR.
@@ -165,19 +203,4 @@ Lo que ha comprobado el autor:
 - El funcionamiento en navegador y en la pizarra digital del aula, con ratón,
   táctil y teclado.
 
-## Créditos
-
-Pictogramas de ARASAAC, música de Kevin MacLeod, inspiración de
-`jjdeharo/escritorio`, iconos Lucide y librerías: [CREDITS.md](CREDITS.md).
-Registro de decisiones en [DECISIONES.md](DECISIONES.md) y de cambios en
-[CHANGELOG.md](CHANGELOG.md).
-
-## Licencia
-
-Licencia doble **AGPL-3.0-or-later** *o* **EUPL-1.2**, a elección de quien la reutilice. Ver [LICENSE](LICENSE) y [NOTICE](NOTICE).
-
-La música de aula es de Kevin MacLeod, bajo CC BY 4.0. La plantilla «Escritorio docente» se inspira en `jjdeharo/escritorio` (CC BY-SA 4.0); ver la sección anterior.
-
-EDUmind® es marca registrada en España (OEPM). Puedes usar la app y compartirla gratis con su nombre y su logo, sin pedir permiso. Si publicas una versión modificada, ponle otro nombre y otro logo. Para usar la marca con fines comerciales, pide permiso: ver [TRADEMARKS.md](TRADEMARKS.md).
-
-Por **Luis Vilela Acuña** — maestro de Educación Física.
+</details>
