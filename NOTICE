@@ -20,7 +20,9 @@ Classroom desktop inspiration notice
 The "Escritorio docente" board template is inspired by the educational desktop
 approach of the open source project `jjdeharo/escritorio`.
 
-Upstream repository: https://github.com/jjdeharo/escritorio
+Upstream repository: https://github.com/escritorio-digital/escritorio-digital.github.io
+(published as `jjdeharo/escritorio` when it was reviewed; the project has since
+moved to the `escritorio-digital` organization)
 Reviewed upstream commit: 9c939e8c6bb2105a4e54ad4a21ffeb4ebd189523
 Repository author metadata: Juan Jose de Haro <jjdeharo@gmail.com>
 

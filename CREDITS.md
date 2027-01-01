@@ -28,10 +28,12 @@ comerciales.
 
 ## Inspiración
 
-- **jjdeharo/escritorio** — https://github.com/jjdeharo/escritorio — Juan José de
-  Haro, con la idea original «Escritorio Interactivo para el Aula» de María
-  Teresa González — CC BY-SA 4.0. La plantilla «Escritorio docente» se inspira en
-  su enfoque; no se copia código ni recursos. Detalle en [NOTICE](NOTICE).
+- **jjdeharo/escritorio** — https://github.com/escritorio-digital/escritorio-digital.github.io
+  (el proyecto se trasladó a la organización `escritorio-digital`; cuando se
+  revisó estaba en `jjdeharo/escritorio`) — Juan José de Haro, con la idea
+  original «Escritorio Interactivo para el Aula» de María Teresa González —
+  CC BY-SA 4.0. La plantilla «Escritorio docente» se inspira en su enfoque; no
+  se copia código ni recursos. Detalle en [NOTICE](NOTICE).
 
 ## Tipografías
 

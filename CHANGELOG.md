@@ -17,6 +17,14 @@ Formato libre, en español. Las versiones siguen el `version` de `package.json`.
 - **Instalaciones propias:** `EDUMIND_RESOURCES_ROOT` apunta por defecto a
   `./data/recursos` y los orígenes propios que los recursos pueden embeber van
   en `EDUMIND_RESOURCES_FRAME_SRC_EXTRA` (ver `.env.example`).
+- **La barra de arriba cabe sin deslizarla.** Con todos los rótulos pedía
+  1.632 px de ventana (unos 1.875 con sesión): a 1.180 px «PDI» y
+  «Compartir» quedaban fuera, a la derecha, y a 820 «Compartir» salía
+  cortado. Ahora se aprieta por escalones (`styles.css`): los cinco botones
+  de acción pasan a icono —con su `title` y su `aria-label`—, la marca cede
+  y luego se oculta solo a la vista, y título, desplegables y rejilla de zoom
+  se estrechan. Medido a 1920, 1366, 1280, 1180, 1024 y 820 px, sin sesión y
+  con ella: todo dentro y pulsable. A 1.920 px no cambia nada.
 
 - **Una PDI anclada a la versión anterior ya no se queda sin Mates 3D tras
   un despliegue.** El 27/10/2026 la pizarra seguía ejecutando la app vieja

@@ -2645,6 +2645,163 @@ a:focus-visible {
   }
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   La barra superior tiene que caber sin deslizarla
+   ════════════════════════════════════════════════════════════════════════
+   Con todos los rótulos la barra pide 1.632 px de ventana sin sesión y unos
+   1.875 con ella (nube, usuario y versiones). Por debajo, «PDI» y
+   «Compartir» quedaban fuera, a la derecha, y había que deslizar la barra
+   para dar con ellos: a 1.180 px no se veían. En vez de eso, la barra se va
+   apretando por escalones. Cada botón conserva su `title` y su `aria-label`,
+   así que quedarse en icono no le quita el nombre. A 1.920 px no cambia nada.
+   `overflow-x: auto` sigue en .topbar como red para lo que no cubren estos
+   escalones (móviles estrechos). */
+
+/* 1. Los cinco botones de acción, solo icono. Sin sesión hace falta desde
+      1.640 px; con sesión, desde 1.880, donde además se recoge la nube. */
+@media (max-width: 1640px) {
+  .topbar .topbar-rotulo {
+    display: none;
+  }
+}
+
+@media (max-width: 1880px) {
+  .topbar-sesion .topbar-rotulo,
+  .topbar-sesion .cloud-sync-label {
+    display: none;
+  }
+
+  .topbar-sesion .auth-pill {
+    max-width: 128px;
+  }
+}
+
+/* Con sesión, entre 1.441 y 1.640 px todavía faltaban unos 36 px: los ceden
+   el título y el nombre de usuario. Y con una sala abierta el botón enseña
+   su código, que hay que poder leer: en vez de ocultarlo, se le quitan el
+   icono y el espaciado entre letras. */
+@media (max-width: 1640px) {
+  .topbar-sesion > .title-input {
+    flex-basis: 140px;
+  }
+
+  .topbar-sesion .auth-pill {
+    max-width: 112px;
+  }
+
+  .topbar .sala-btn-active svg {
+    display: none;
+  }
+
+  .topbar .sala-btn-active {
+    letter-spacing: 0;
+  }
+}
+
+/* 2. Pizarras de 1366 y 1280: la marca ocupa solo su nombre (el estado de
+      guardado ya está oculto aquí) y título y desplegables ceden un poco. */
+@media (min-width: 821px) and (max-width: 1440px) {
+  .topbar > .brand {
+    flex-basis: auto;
+  }
+
+  .topbar > .title-input {
+    flex-basis: 140px;
+    min-width: 120px;
+  }
+
+  .topbar > select {
+    flex-basis: 112px;
+  }
+}
+
+/* 3. Por debajo de 1.240 px (1.300 con sesión) la marca se oculta solo a la
+      vista, igual que en móvil: el lector de pantalla conserva el encabezado
+      de nivel 1. El título puede encoger algo más, por si además hay una
+      sala abierta y su código ocupa sitio. */
+@media (min-width: 821px) and (max-width: 1300px) {
+  .topbar-sesion > .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1239px) {
+  .topbar > .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .topbar > .title-input {
+    min-width: 96px;
+  }
+
+  .topbar-sesion .auth-pill {
+    max-width: 96px;
+  }
+}
+
+/* 4. Tabletas y pizarras de 1024: la sesión queda en icono, los
+      desplegables se estrechan y la rejilla de zoom pasa de 6 a 5 columnas
+      (sigue en dos filas: 5 + 3). */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .topbar {
+    gap: 6px;
+  }
+
+  .topbar .auth-pill > span {
+    display: none;
+  }
+
+  .topbar > .title-input {
+    flex-basis: 110px;
+    min-width: 72px;
+  }
+
+  .topbar > select {
+    flex-basis: 96px;
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+
+  .zoom-controls {
+    grid-template-columns: 32px 32px 32px 46px 32px;
+  }
+}
+
+/* Con sesión el título puede encoger más (va después de los escalones para
+   ganarles): es lo único elástico de la barra, y da el margen que hace falta
+   cuando además hay una sala abierta o una grabación en marcha. */
+@media (min-width: 821px) and (max-width: 1640px) {
+  .topbar-sesion > .title-input {
+    min-width: 72px;
+  }
+}
+
+/* 5. Entre 821 y 960 px ya no queda de dónde sacar: los dos desplegables
+      (aspecto e idioma) se ocultan, como ya hacía la disposición de móvil. */
+@media (min-width: 821px) and (max-width: 960px) {
+  .topbar > select {
+    display: none;
+  }
+}
+
+/* 6. Disposición de móvil (820 px o menos): el título cede sitio. */
+@media (max-width: 820px) {
+  .topbar > .title-input {
+    flex-basis: 140px;
+    min-width: 120px;
+  }
+}
+
 /* ── Historial de versiones ── */
 
 .version-history {
